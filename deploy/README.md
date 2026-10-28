@@ -44,6 +44,39 @@ backend `.env` and refuses a build that points anywhere else. On the server, the
 stays in `dist.prev`; to roll back:
 `cd /usr/apps/nyama_tamu/meattrace_frontend_<env> && mv dist dist.bad && mv dist.prev dist`.
 
+## Mock data: `seed_mock_data` (staging, dev and demo only)
+
+Fills an environment with a large, realistic, internally consistent data set: farmers, processing units and
+shops, animals with weight history and carcass measurements, slaughter parts, transfers, receipts, rejections and
+appeals, products, shop stock, sales, invoices and payments, waste, notifications, the activity feed and the
+sign-in / audit logs, spread over 18 months with a growth trend. Recent animals are still early in the chain,
+older ones have been sold, so every screen has something to show in every state. Volumes are skewed (a few big
+operators, many small ones) so list screens get both long and short lists.
+
+```
+cd /usr/apps/nyama_tamu/meattrace_backend_<env>
+set -a; . ./.env; set +a
+nice -n 19 ionice -c3 ./venv/bin/python manage.py seed_mock_data           # default size
+./venv/bin/python manage.py seed_mock_data --scale 0.3 --reset             # smaller, replacing the previous run
+./venv/bin/python manage.py seed_mock_data --reset-only                    # remove it again
+```
+
+* `--scale 1.0` is about 3,000 animals, 11,700 products, 11,400 sales and 116k rows (a 26 MB database plus
+  about 1 MB of media). `--months`, `--seed`, `--dry-run` and `--help` list the rest.
+* **Production cannot run it.** It refuses unless `ALLOW_MOCK_DATA=1` is in the environment (only the staging,
+  dev and demo `.env` files set it) and `SITE_URL` is not the production address.
+* It is additive: nothing that already exists is changed. Everything it creates can be found again
+  (`mock_` usernames, `MOCK-` licence numbers, documentation-range IP addresses in the logs), so `--reset`
+  removes exactly that and nothing else. A failed reset changes nothing.
+* The busiest five accounts of each role (`mock_abbatoir_001` to `005`, `mock_processor_001` to `005`,
+  `mock_shop_001` to `005`) and the emptiest one can sign in, with `--password` (default `11111111`). Every other
+  mock account has no password. The first of each role is the heaviest, the last the lightest.
+* Phone numbers use the unassigned prefix `+255700`, e-mail addresses use the reserved `.invalid` domain.
+* QR images are written only for the newest rows (`--qr-products`, `--qr-sales`), and the animal photos are a few
+  shared placeholders, so the media folder stays small. The app draws QR codes itself.
+* It checks free disk space first (`--min-free-mb`, default 500) and commits in small chunks, so a running
+  environment keeps answering while it works.
+
 ## Mobile app
 
 There is a single app (one application id, one signing key) that can talk to every environment.
