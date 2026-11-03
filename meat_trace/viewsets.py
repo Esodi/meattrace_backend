@@ -1609,7 +1609,7 @@ class FeatureFlagViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminUser]
     serializer_class = FeatureFlagSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
-    filterset_fields = ['is_enabled', 'environment']
+    filterset_fields = ['status', 'environment']
     search_fields = ['name', 'description']
 
 

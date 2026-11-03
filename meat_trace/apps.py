@@ -7,3 +7,4 @@ class MeatTraceConfig(AppConfig):
 
     def ready(self):
         import meat_trace.signals  # noqa
+        import meat_trace.integration.signals  # noqa

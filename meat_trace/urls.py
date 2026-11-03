@@ -251,6 +251,9 @@ urlpatterns = [
     path('api/v2/token/', CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/v2/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     
+    # Host-app integration API (sync, token minting, host-id animal API, traceability reports)
+    path('api/v2/integration/', include('meat_trace.integration.urls')),
+
     # User Registration endpoint
     path('api/v2/register/', RegisterView.as_view(), name='register'),
     

@@ -16,6 +16,21 @@ from .auth_logging import (
 )
 from .auth_progress_service import AuthProgressService
 import uuid
+from django.conf import settings
+
+
+def _identity_closed_response():
+    """403 for sign-up / password login once the host app owns identity."""
+    if getattr(settings, 'HOST_MANAGED_IDENTITY', False):
+        return Response(
+            {
+                'error': 'host_managed_identity',
+                'detail': 'Accounts and sign-in are managed by the host application.',
+            },
+            status=status.HTTP_403_FORBIDDEN,
+        )
+    return None
+
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     """Custom serializer to include user profile data in token response"""
@@ -133,6 +148,9 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     
     def post(self, request, *args, **kwargs):
         """Override post to add logging without breaking the response"""
+        closed = _identity_closed_response()
+        if closed:
+            return closed
         username = request.data.get('username', '')
         
         try:
@@ -188,6 +206,9 @@ class RegisterView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        closed = _identity_closed_response()
+        if closed:
+            return closed
         data = request.data
         username = data.get('username', '')
         email = data.get('email', '')
@@ -554,6 +575,9 @@ class CustomAuthLoginView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
+        closed = _identity_closed_response()
+        if closed:
+            return closed
         username = request.data.get('username', '')
         session_id = request.data.get('session_id', str(uuid.uuid4()))
         

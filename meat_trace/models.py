@@ -379,6 +379,15 @@ class Animal(models.Model):
     processed = models.BooleanField(default=False, help_text="Indicates if the animal has been processed into products")
     photo = models.ImageField(upload_to='animal_photos/', blank=True, null=True, help_text="Animal photo")
 
+    # Host-app integration. When the animal was registered by the host app,
+    # animal_id IS the host's id and external_source names the host; legacy
+    # locally-registered animals keep external_source empty. host_data holds
+    # everything the host knows from before slaughter (birth, parentage,
+    # vaccinations, movements, ...) so the traceability report can print it.
+    external_source = models.CharField(max_length=50, blank=True, default='', db_index=True, help_text="Host app that registered this animal (empty = registered locally)")
+    host_data = models.JSONField(default=dict, blank=True, help_text="Pre-slaughter record supplied by the host app (birth, parentage, health, movements, ...)")
+    host_synced_at = models.DateTimeField(null=True, blank=True, help_text="Last time the host app pushed this animal")
+
     # Rejection fields
     REJECTION_STATUS_CHOICES = [
         ('pending', 'Pending Review'),
@@ -4210,3 +4219,71 @@ def record_evisceration_waste(sender, instance, created, **kwargs):
             'notes': 'Auto-recorded: live weight minus calculated carcass total.',
         },
     )
+
+
+class ExternalReference(models.Model):
+    """Maps an id owned by the host app to the local MeatTrace record it created.
+
+    The host app owns users, processing units (slaughter/processing sites) and
+    shops; MeatTrace only keeps local rows so foreign keys keep working. Animals
+    do not need a row here - their host id is stored directly as Animal.animal_id.
+    """
+    KIND_USER = 'user'
+    KIND_PROCESSING_UNIT = 'processing_unit'
+    KIND_SHOP = 'shop'
+    KIND_CHOICES = [
+        (KIND_USER, 'User'),
+        (KIND_PROCESSING_UNIT, 'Processing Unit'),
+        (KIND_SHOP, 'Shop'),
+    ]
+
+    source = models.CharField(max_length=50, help_text="Integration key name of the host app")
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES)
+    external_id = models.CharField(max_length=100)
+    local_id = models.PositiveBigIntegerField(help_text="Primary key of the local record")
+    created_at = models.DateTimeField(default=timezone.now)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['source', 'kind', 'external_id'], name='uniq_extref_external'),
+            models.UniqueConstraint(fields=['source', 'kind', 'local_id'], name='uniq_extref_local'),
+        ]
+
+    def __str__(self):
+        return f"{self.source}:{self.kind}:{self.external_id} -> {self.local_id}"
+
+
+class WebhookEvent(models.Model):
+    """Outbox of events MeatTrace sends to the host app (slaughter, transfer,
+    receive, product, sale ...). Rows are written in the same transaction as the
+    change they describe and delivered afterwards with retries, so an event is
+    never lost and never announced for a change that was rolled back."""
+    STATUS_PENDING = 'pending'
+    STATUS_DELIVERED = 'delivered'
+    STATUS_FAILED = 'failed'
+    STATUS_CHOICES = [
+        (STATUS_PENDING, 'Pending'),
+        (STATUS_DELIVERED, 'Delivered'),
+        (STATUS_FAILED, 'Failed (retries exhausted)'),
+    ]
+
+    event_id = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    source = models.CharField(max_length=50, db_index=True, help_text="Integration key name of the host app the event is for")
+    event_type = models.CharField(max_length=50, db_index=True)
+    animal_id = models.CharField(max_length=50, blank=True, default='', db_index=True)
+    payload = models.JSONField(default=dict)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING)
+    attempts = models.PositiveIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(default=timezone.now)
+    last_status_code = models.PositiveSmallIntegerField(null=True, blank=True)
+    last_error = models.CharField(max_length=200, blank=True, default='')
+    created_at = models.DateTimeField(default=timezone.now)
+    delivered_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        indexes = [models.Index(fields=['status', 'next_attempt_at'], name='webhook_due_idx')]
+
+    def __str__(self):
+        return f"{self.event_type} {self.animal_id} [{self.status}]"

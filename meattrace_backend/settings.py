@@ -214,6 +214,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'meat_trace.integration.authentication.HostServiceAuthentication',  # host-app X-Integration-Key
         'rest_framework.authentication.SessionAuthentication',
         'rest_framework.authentication.TokenAuthentication',
     ],
@@ -413,3 +414,27 @@ SPECTACULAR_SETTINGS = {
     'SERVE_AUTHENTICATION': ['rest_framework.authentication.SessionAuthentication'],
     'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],  # Public docs access
 }
+
+# Host-app integration ---------------------------------------------------------
+# MeatTrace is being absorbed by a host app that owns users and animals.
+# INTEGRATION_API_KEYS: comma-separated "name=secret" pairs the host's backend
+# sends in X-Integration-Key (name is stored as the `source` of synced records).
+# Empty = integration API disabled. Generate secrets with e.g.
+# python -c "import secrets; print(secrets.token_urlsafe(48))"
+INTEGRATION_API_KEYS = os.environ.get('INTEGRATION_API_KEYS', '')
+# True once the host app owns identity: MeatTrace's own sign-up and password
+# login are closed (users arrive via /api/v2/integration/users/sync/ and sign in
+# with tokens minted by /api/v2/integration/auth/token/).
+HOST_MANAGED_IDENTITY = os.environ.get('HOST_MANAGED_IDENTITY', 'False') == 'True'
+
+# Outbound webhooks (MeatTrace -> host). Per host, keyed by the integration key
+# name: INTEGRATION_WEBHOOK_URLS="name=https://host/hooks/meattrace,..."; events are
+# signed with INTEGRATION_WEBHOOK_SECRETS="name=secret,..." (defaults to that key's
+# API secret). Empty = no webhooks. Events are queued in the database and sent
+# right after the change (INLINE) and by `manage.py deliver_webhooks`, which also
+# retries failures with backoff - run it every minute (cron) or with --loop.
+INTEGRATION_WEBHOOK_URLS = os.environ.get('INTEGRATION_WEBHOOK_URLS', '')
+INTEGRATION_WEBHOOK_SECRETS = os.environ.get('INTEGRATION_WEBHOOK_SECRETS', '')
+INTEGRATION_WEBHOOK_INLINE = os.environ.get('INTEGRATION_WEBHOOK_INLINE', 'True') == 'True'
+INTEGRATION_WEBHOOK_TIMEOUT = int(os.environ.get('INTEGRATION_WEBHOOK_TIMEOUT', '10'))
+INTEGRATION_WEBHOOK_MAX_ATTEMPTS = int(os.environ.get('INTEGRATION_WEBHOOK_MAX_ATTEMPTS', '8'))
