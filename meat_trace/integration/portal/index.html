@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeatTrace Integration Portal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css">
+<style>
+:root{
+  --bg:#f6f7f5; --panel:#ffffff; --ink:#1c2321; --muted:#5d6a66; --line:#dfe4e1;
+  --accent:#0f6b5c; --accent-ink:#ffffff; --accent-soft:#e2f2ee;
+  --ok:#17803d; --ok-soft:#e3f5ea; --warn:#a15c00; --warn-soft:#fff2d9; --bad:#b42318; --bad-soft:#fde8e6;
+  --code:#f0f3f1; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#101513; --panel:#182019; --ink:#e6ece9; --muted:#97a7a1; --line:#2a3631;
+    --accent:#35b59d; --accent-ink:#06201b; --accent-soft:#143b33;
+    --ok:#4ade80; --ok-soft:#10301d; --warn:#fbbf24; --warn-soft:#3a2b0a; --bad:#f87171; --bad-soft:#401714;
+    --code:#0d1311; --shadow:none}
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+code,pre,textarea,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;margin:8px 0;max-height:420px}
+pre code{background:none;padding:0}
+h1,h2,h3{line-height:1.25}
+h2{margin:0 0 6px;font-size:22px}
+h3{margin:22px 0 6px;font-size:16px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{background:var(--accent);color:var(--accent-ink)}
+header.top .wrap{display:flex;align-items:center;gap:14px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--accent-ink);color:var(--accent);font-weight:800}
+.brand{font-size:19px;font-weight:700}
+.brand small{font-weight:400;opacity:.85;margin-left:6px}
+.env{margin-left:auto;font-size:13px;opacity:.95}
+.env b{background:rgba(255,255,255,.18);padding:2px 8px;border-radius:99px}
+.connect{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.connect .wrap{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+input[type=text],input[type=password],select,textarea{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.field.key{flex:2 1 280px}.field.act{flex:1 1 200px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--code);color:var(--muted);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+nav.tabs{background:var(--panel);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{border:0;background:none;color:var(--muted);font:inherit;font-weight:600;padding:12px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+main{padding:22px 0 80px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.lead{font-size:17px;color:var(--muted);max-width:760px}
+.muted{color:var(--muted)}
+.flow{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin:14px 0}
+.flow .node{flex:1 1 150px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.flow .node b{display:block;font-size:14px}
+.flow .node.host{border-color:var(--accent);background:var(--accent-soft)}
+.flow .arrow{align-self:center;color:var(--muted);font-weight:700}
+.check{list-style:none;padding:0;margin:0}
+.check li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.check li:last-child{border:0}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--code);color:var(--muted);border:1px solid var(--line)}
+.dot.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.dot.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.dot.run{background:var(--warn);color:#fff;border-color:var(--warn)}
+.tabs-inner{display:flex;gap:6px;margin:8px 0 0;flex-wrap:wrap}
+.tabs-inner button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tabs-inner button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.copywrap{position:relative}
+.copywrap .btn{position:absolute;top:14px;right:8px;opacity:.85}
+/* walkthrough */
+.step{border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;background:var(--panel);margin:12px 0;overflow:hidden}
+.step.ok{border-left-color:var(--ok)}.step.bad{border-left-color:var(--bad)}.step.warn{border-left-color:var(--warn)}.step.run{border-left-color:var(--accent)}
+.step .head{display:flex;gap:10px;align-items:center;padding:12px 14px;flex-wrap:wrap}
+.step .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:13px}
+.step .title{font-weight:700;flex:1 1 220px}
+.verb{font-weight:700;font-size:11.5px;padding:2px 7px;border-radius:5px;background:var(--code);border:1px solid var(--line)}
+.verb.GET{color:#0b6bcb}.verb.POST{color:var(--ok)}.verb.PATCH{color:var(--warn)}
+.step .body{padding:0 14px 14px;border-top:1px dashed var(--line)}
+.step .body p{margin:10px 0}
+.step textarea{min-height:90px;resize:vertical;tab-size:2}
+.step .out{margin-top:10px}
+.kv{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.vars{display:flex;gap:6px;flex-wrap:wrap}
+.vars span{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+/* guide */
+.guide-layout{display:grid;grid-template-columns:230px 1fr;gap:26px}
+.toc{position:sticky;top:150px;align-self:start;max-height:calc(100vh - 170px);overflow:auto;font-size:13.5px}
+.toc a{display:block;padding:3px 0;text-decoration:none;color:var(--muted)}
+.toc a:hover{color:var(--accent)}
+.toc a.h3{padding-left:14px;font-size:12.5px}
+.md h1{font-size:26px}.md h2{margin-top:34px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.md table{display:block;overflow:auto}
+.md blockquote{border-left:4px solid var(--accent);margin:10px 0;padding:2px 14px;color:var(--muted)}
+@media(max-width:820px){.guide-layout{grid-template-columns:1fr}.toc{display:none}}
+#swagger{background:#fff;border-radius:12px;padding:6px;border:1px solid var(--line)}
+.swagger-ui .topbar{display:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="logo">MT</span>
+  <div class="brand">MeatTrace<small>Integration portal</small></div>
+  <div class="env">Testing against <b id="envHost"></b></div>
+</div></header>
+
+<section class="connect"><div class="wrap">
+  <div class="field key"><label for="keyIn">Integration key</label>
+    <input id="keyIn" type="password" autocomplete="off" placeholder="paste the X-Integration-Key you were given" spellcheck="false"></div>
+  <div class="field act"><label for="actIn">Act as host user (optional)</label>
+    <input id="actIn" type="text" autocomplete="off" placeholder="X-Act-As-User, e.g. U-123" spellcheck="false"></div>
+  <button class="btn primary" id="connectBtn">Connect &amp; test</button>
+  <button class="btn" id="forgetBtn" title="Remove the key from this browser tab">Forget key</button>
+  <span class="pill" id="connPill">not connected</span>
+</div></section>
+
+<nav class="tabs"><div class="wrap" role="tablist" id="tabs">
+  <button role="tab" data-tab="start">Start here</button>
+  <button role="tab" data-tab="walk">Guided walkthrough</button>
+  <button role="tab" data-tab="explorer">API explorer</button>
+  <button role="tab" data-tab="hooks">Webhooks lab</button>
+  <button role="tab" data-tab="guide">Reference guide</button>
+  <button role="tab" data-tab="errors">Errors &amp; limits</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- START ------------------------------------------------------------------>
+<section class="tab" id="tab-start">
+  <h2>Connect your app to MeatTrace</h2>
+  <p class="lead">Your app owns the people and the animals. MeatTrace takes over at slaughter and carries each animal, under <b>your own id</b>, through processing, products, shops and sales &mdash; then prints the whole life of the animal as one traceability report.</p>
+  <div class="flow">
+    <div class="node host"><b>Your app</b>birth, farm, vaccinations, users, sites</div><div class="arrow">&rarr;</div>
+    <div class="node"><b>Sync</b>organizations &rarr; users &rarr; animals (any order for animals)</div><div class="arrow">&rarr;</div>
+    <div class="node"><b>MeatTrace</b>slaughter &rarr; transfer &rarr; receive &rarr; products &rarr; shop &rarr; sale</div><div class="arrow">&rarr;</div>
+    <div class="node host"><b>Back to you</b>signed webhooks + the full traceability report (JSON / print / PDF)</div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">Your progress</h3>
+      <ul class="check" id="progress">
+        <li><span class="dot" data-p="key">1</span><div><b>Integration key works</b><div class="muted">Paste it above and press <i>Connect &amp; test</i>.</div></div></li>
+        <li><span class="dot" data-p="sync">2</span><div><b>You have synced data</b><div class="muted">Users, organizations and animals are counted on the status call. The <a href="#walk" data-go="walk">guided walkthrough</a> does it for you.</div></div></li>
+        <li><span class="dot" data-p="hook">3</span><div><b>A webhook receiver is configured</b><div class="muted">Give us your URL; then send a test ping from the <a href="#hooks" data-go="hooks">Webhooks lab</a>.</div></div></li>
+        <li><span class="dot" data-p="delivered">4</span><div><b>An event was delivered to you</b><div class="muted">At least one signed delivery was acknowledged with a 2xx.</div></div></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">What we need from you</h3>
+      <ol style="margin:0;padding-left:20px">
+        <li><b>A webhook URL</b> (HTTPS) where we post chain events. Optional but recommended.</li>
+        <li><b>Your ids</b> for the users, sites and animals we already hold (so the one-off import can link them instead of duplicating).</li>
+        <li><b>How your users sign in to MeatTrace screens</b>: your backend asks us for a short-lived token per user (<code>auth/token/</code>), or acts on their behalf with <code>X-Act-As-User</code>. Keep the key on your server.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0">Never put the integration key in a mobile app or web page you ship. This portal keeps it in this tab only (session storage).</p>
+    </div>
+  </div>
+
+  <h3>Try it from your terminal</h3>
+  <div class="tabs-inner" id="snipTabs">
+    <button data-snip="curl" aria-pressed="true">curl</button><button data-snip="py">Python</button><button data-snip="js">Node.js</button>
+  </div>
+  <div class="copywrap"><pre id="snip"></pre><button class="btn small" id="snipCopy">Copy</button></div>
+
+  <h3>How the pieces fit</h3>
+  <div class="grid g3">
+    <div class="card"><b>Authentication</b><p class="muted">Server to server with <code>X-Integration-Key</code>. Add <code>X-Act-As-User</code> to run as one of your users with their exact role rules. Or mint a JWT per user.</p></div>
+    <div class="card"><b>Idempotent sync</b><p class="muted">Send the same record twice and nothing breaks. Batches up to 500, each item succeeds or fails alone, results come back in order.</p></div>
+    <div class="card"><b>Your ids everywhere</b><p class="muted">The id you register an animal with is its id in every response, QR page and report. No mapping tables on your side.</p></div>
+  </div>
+</section>
+
+<!-- WALKTHROUGH ------------------------------------------------------------>
+<section class="tab" id="tab-walk">
+  <h2>Guided walkthrough</h2>
+  <p class="lead">Run a whole animal life against the live server: sync &rarr; slaughter &rarr; processing &rarr; shop &rarr; sale &rarr; report. Each step is a real call you can edit and re-run. Data is created under a random run id, so it never collides with yours.</p>
+  <div class="card">
+    <div class="kv">
+      <button class="btn primary" id="runAll">Run all steps</button>
+      <button class="btn" id="newRun">New run id</button>
+      <span class="muted">Run id <code id="runId"></code></span>
+      <span class="muted">Captured:</span><span class="vars" id="varList"><span class="muted">nothing yet</span></span>
+    </div>
+    <div class="muted">Steps run as the right person automatically (<i>acting as</i> badge). Edit any request body before running it. <b>Use a test environment</b> &mdash; this creates records.</div>
+  </div>
+  <div id="steps"></div>
+</section>
+
+<!-- EXPLORER --------------------------------------------------------------->
+<section class="tab" id="tab-explorer">
+  <h2>API explorer</h2>
+  <p class="lead">Every integration endpoint with its fields, examples and a <b>Try it out</b> button. Your key and act-as user from the bar above are attached automatically.</p>
+  <div class="kv">
+    <label class="pill"><input type="checkbox" id="fullApi"> Show the whole MeatTrace API (149 endpoints)</label>
+    <a href="#" id="specLink" target="_blank" rel="noopener">Download OpenAPI (integration)</a>
+    <a href="/api/schema/" target="_blank" rel="noopener">Download OpenAPI (full)</a>
+  </div>
+  <div id="swagger"><p class="muted" style="padding:16px">Loading explorer&hellip;</p></div>
+</section>
+
+<!-- WEBHOOKS --------------------------------------------------------------->
+<section class="tab" id="tab-hooks">
+  <h2>Webhooks lab</h2>
+  <p class="lead">MeatTrace notifies you when something happens to one of <i>your</i> animals. Every delivery is a signed JSON <code>POST</code>; reply <code>2xx</code> to acknowledge. Delivery is at-least-once and unordered: de-duplicate on <code>id</code>.</p>
+
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">1 &middot; Event catalog</h3>
+      <div class="field"><select id="evSel"></select></div>
+      <p class="muted" id="evWhen"></p>
+      <div class="copywrap"><pre id="evJson"></pre><button class="btn small" id="evCopy">Copy</button></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">2 &middot; Live delivery</h3>
+      <p class="muted">Once your receiver URL is configured on our side, send a real signed ping to it and watch the result.</p>
+      <div class="kv"><button class="btn primary" id="pingBtn">Send test ping</button><button class="btn" id="logBtn">Refresh delivery log</button><span class="pill" id="hookPill">unknown</span></div>
+      <div id="pingOut"></div>
+      <div style="overflow:auto"><table id="logTable"><thead><tr><th>Event</th><th>Animal</th><th>Status</th><th>Tries</th><th>When</th><th></th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">3 &middot; Signature lab</h3>
+    <p class="muted">Each request carries <code>X-MeatTrace-Timestamp</code> and <code>X-MeatTrace-Signature: v1=&lt;hex&gt;</code> where hex = <code>HMAC_SHA256(secret, "&lt;timestamp&gt;.&lt;raw body&gt;")</code>. Use this to test your verification code. Your secret is used in this browser only.</p>
+    <div class="grid g2">
+      <div>
+        <div class="field"><label for="secIn">Signing secret</label><input id="secIn" type="password" autocomplete="off" placeholder="same value your receiver verifies with" spellcheck="false"></div>
+        <div class="field" style="margin-top:8px"><label for="tsIn">Timestamp (unix seconds)</label><input id="tsIn" type="text" spellcheck="false"></div>
+        <div class="field" style="margin-top:8px"><label for="bodyIn">Raw body (exactly as received)</label><textarea id="bodyIn" rows="9" spellcheck="false"></textarea></div>
+        <div class="kv"><button class="btn" id="useSample">Use selected sample (compact, sorted keys)</button></div>
+      </div>
+      <div>
+        <div class="field"><label for="sigIn">Signature header to check (optional)</label><input id="sigIn" type="text" placeholder="v1=3b1f..." spellcheck="false"></div>
+        <div class="kv"><button class="btn primary" id="signBtn">Compute signature</button></div>
+        <div id="sigOut"></div>
+        <div id="curlWrap" style="display:none"><label class="muted">Send this to your receiver to test it:</label><div class="copywrap"><pre id="curlOut"></pre><button class="btn small" id="curlCopy">Copy</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">4 &middot; Receiver code</h3>
+    <div class="tabs-inner" id="rxTabs"><button data-rx="py" aria-pressed="true">Python (Flask)</button><button data-rx="js">Node (Express)</button><button data-rx="php">PHP</button></div>
+    <div class="copywrap"><pre id="rxCode"></pre><button class="btn small" id="rxCopy">Copy</button></div>
+    <p class="muted" style="margin-bottom:0">Retries: 1 min, 5 min, 15 min, 1 h, 3 h, 6 h, 12 h, 24 h (8 tries), then the event is marked <code>failed</code>. You can replay any event with <code>POST webhooks/{event_id}/redeliver/</code>.</p>
+  </div>
+</section>
+
+<!-- GUIDE ------------------------------------------------------------------>
+<section class="tab" id="tab-guide">
+  <div class="guide-layout">
+    <aside class="toc" id="toc"></aside>
+    <article class="md" id="guideBody"><p class="muted">Loading the guide&hellip;</p></article>
+  </div>
+</section>
+
+<!-- ERRORS ----------------------------------------------------------------->
+<section class="tab" id="tab-errors">
+  <h2>Errors &amp; limits</h2>
+  <div class="card"><table>
+    <thead><tr><th>You see</th><th>Meaning</th><th>Do this</th></tr></thead>
+    <tbody>
+    <tr><td><span class="pill bad">401</span></td><td>Missing or wrong <code>X-Integration-Key</code>.</td><td>Check the key and that the integration is enabled for this environment.</td></tr>
+    <tr><td><span class="pill bad">403</span></td><td>The act-as user's role is not allowed to do that, or you called a key-only endpoint through a user token.</td><td>Use the key itself for sync/token/status; use a user with the right role for chain actions.</td></tr>
+    <tr><td><span class="pill bad">403</span> <code>host_managed_identity</code></td><td>MeatTrace's own sign-up and password login are closed because your app owns identity.</td><td>Mint a token with <code>POST auth/token/</code> instead.</td></tr>
+    <tr><td><span class="pill warn">200</span> with <code>status: "error"</code> on an item</td><td>That one record failed validation or a rule (the rest of the batch still applied).</td><td>Read <code>errors</code> on that item, fix and re-send; it is safe to re-send everything.</td></tr>
+    <tr><td><span class="pill bad">400</span></td><td>Bad batch (empty, over 500 items) or invalid body on a regular endpoint.</td><td>Split the batch; read the field errors.</td></tr>
+    <tr><td><span class="pill bad">404</span></td><td>Unknown animal id, <i>or</i> not visible to the user you act as (e.g. unassigned to their slaughterhouse).</td><td>Retry with the key alone to tell the two apart.</td></tr>
+    <tr><td><span class="pill bad">405</span></td><td>Creating or deleting animals on the host-id API.</td><td>Register through <code>animals/sync/</code>.</td></tr>
+    <tr><td><span class="pill warn">429</span></td><td>Throttle: 1000 requests/hour and 100/minute per user (the service account counts too).</td><td>Batch your syncs instead of one call per record.</td></tr>
+    </tbody></table></div>
+  <div class="grid g2">
+    <div class="card"><h3 style="margin-top:0">Limits</h3>
+      <ul><li>Up to <b>500 items</b> per sync request.</li><li>Animal id up to <b>50 characters</b>; <code>host_data</code> up to <b>256 KB</b>.</li><li>Money is <b>TZS</b> everywhere.</li><li>Webhook bodies never contain customer names or phone numbers.</li></ul></div>
+    <div class="card"><h3 style="margin-top:0">Rules worth knowing</h3>
+      <ul><li>After slaughter or transfer, <code>species</code>, <code>live_weight</code> and the slaughterhouse are <b>locked</b> (reported as <code>ignored_fields</code>); other fields can still be corrected.</li><li>An animal can be pushed with no slaughterhouse; it stays invisible to slaughterhouses until you assign one.</li><li>An id that already exists as a locally registered animal is rejected, never taken over (use the one-off import for those).</li></ul></div>
+  </div>
+</section>
+
+</div></main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+<script>
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const ORIGIN = location.origin;
+const API = '/api/v2/integration/';
+const DOCS = location.pathname.replace(/\/?$/, '/'); // …/integration/docs/
+$('#envHost').textContent = location.host;
+$('#specLink').href = DOCS + 'openapi.json';
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800); }
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
+  for (const k of kids.flat()) e.append(k instanceof Node ? k : document.createTextNode(k ?? ''));
+  return e;
+}
+function copyText(text) { navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Copy failed')); }
+function sortKeys(v) { return Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])])) : v; }
+const compact = v => JSON.stringify(sortKeys(v));
+
+/* ---------- connection ---------- */
+const store = { get key() { return sessionStorage.getItem('mt_key') || ''; }, set key(v) { v ? sessionStorage.setItem('mt_key', v) : sessionStorage.removeItem('mt_key'); },
+  get act() { return sessionStorage.getItem('mt_act') || ''; }, set act(v) { v ? sessionStorage.setItem('mt_act', v) : sessionStorage.removeItem('mt_act'); } };
+$('#keyIn').value = store.key; $('#actIn').value = store.act;
+let lastStatus = null;
+
+async function api(method, path, body, { act = null, blob = false } = {}) {
+  const headers = { 'Accept': blob ? '*/*' : 'application/json' };
+  if (store.key) headers['X-Integration-Key'] = store.key;
+  const as = act === null ? '' : act;
+  if (as) headers['X-Act-As-User'] = as;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const t0 = performance.now();
+  let res;
+  try { res = await fetch(ORIGIN + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  catch (e) { return { ok: false, status: 0, ms: Math.round(performance.now() - t0), error: String(e) }; }
+  const out = { ok: res.ok, status: res.status, ms: Math.round(performance.now() - t0), headers: res.headers };
+  if (blob) { out.blob = await res.blob(); if (!res.ok) out.text = await out.blob.text(); return out; }
+  out.text = await res.text();
+  try { out.json = JSON.parse(out.text); } catch (_) { /* not json */ }
+  return out;
+}
+const pretty = r => r.json !== undefined ? JSON.stringify(r.json, null, 2) : (r.error || r.text || '');
+
+async function connect(silent) {
+  store.key = $('#keyIn').value.trim(); store.act = $('#actIn').value.trim();
+  const pill = $('#connPill');
+  if (!store.key) { pill.className = 'pill'; pill.textContent = 'enter your key'; lastStatus = null; updateProgress(); return; }
+  pill.className = 'pill warn'; pill.textContent = 'connecting…';
+  const r = await api('GET', API + 'status/');
+  if (r.ok && r.json) {
+    lastStatus = r.json;
+    pill.className = 'pill ok'; pill.textContent = 'connected as “' + r.json.source + '”';
+    if (!silent) toast('Connected');
+    $('#hookPill').className = 'pill ' + (r.json.webhook.configured ? 'ok' : 'warn');
+    $('#hookPill').textContent = r.json.webhook.configured ? 'receiver configured' : 'no receiver configured yet';
+  } else {
+    lastStatus = null; pill.className = 'pill bad';
+    pill.textContent = r.status === 401 ? 'key rejected (401)' : r.status ? 'error ' + r.status : 'cannot reach server';
+  }
+  updateProgress();
+}
+$('#connectBtn').onclick = () => connect(false);
+$('#forgetBtn').onclick = () => { store.key = ''; store.act = ''; $('#keyIn').value = ''; $('#actIn').value = ''; lastStatus = null; $('#connPill').className = 'pill'; $('#connPill').textContent = 'not connected'; updateProgress(); toast('Key removed from this tab'); };
+$('#keyIn').addEventListener('keydown', e => { if (e.key === 'Enter') connect(false); });
+
+async function updateProgress() {
+  const set = (k, state) => { const d = $(`[data-p="${k}"]`); d.className = 'dot ' + (state || ''); d.textContent = state === 'ok' ? '✓' : state === 'bad' ? '!' : d.dataset.n; };
+  $$('[data-p]').forEach((d, i) => d.dataset.n = i + 1);
+  const s = lastStatus;
+  set('key', s ? 'ok' : store.key ? 'bad' : '');
+  const c = s && s.counts; set('sync', c && (c.users + c.animals + c.shops + c.processing_units) > 0 ? 'ok' : '');
+  set('hook', s && s.webhook.configured ? 'ok' : '');
+  let delivered = false;
+  if (s && s.webhook.configured) { const r = await api('GET', API + 'webhooks/?status=delivered&limit=1'); delivered = !!(r.json && r.json.results && r.json.results.length); }
+  set('delivered', delivered ? 'ok' : '');
+}
+
+/* ---------- tabs ---------- */
+const TABS = ['start', 'walk', 'explorer', 'hooks', 'guide', 'errors'];
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'start';
+  $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
+  $$('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+  if (name === 'explorer') loadExplorer();
+  if (name === 'guide') loadGuide();
+  if (name === 'hooks') loadEvents();
+  window.scrollTo({ top: 0 });
+}
+$$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); showTab(a.dataset.go); });
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+/* ---------- start: snippets ---------- */
+const SNIPS = {
+  curl: () => `export MT=${ORIGIN}
+export MT_KEY='<your integration key>'
+
+# 1. is my key good?
+curl -s $MT${API}status/ -H "X-Integration-Key: $MT_KEY"
+
+# 2. register an animal under my own id
+curl -s -X POST $MT${API}animals/sync/ \\
+  -H "X-Integration-Key: $MT_KEY" -H "Content-Type: application/json" \\
+  -d '{"external_id":"COW-2025-0001","species":"cow","gender":"female","birth_date":"2024-01-15","live_weight":"420.00","host_data":{"farm":"Mwanga Ranch"}}'
+
+# 3. later: the full traceability report
+curl -s $MT${API}animals/COW-2025-0001/traceability/ -H "X-Integration-Key: $MT_KEY"`,
+  py: () => `import requests
+
+MT = "${ORIGIN}"
+H = {"X-Integration-Key": "<your integration key>"}
+
+print(requests.get(f"{MT}${API}status/", headers=H).json())
+
+r = requests.post(f"{MT}${API}animals/sync/", headers=H, json={
+    "external_id": "COW-2025-0001", "species": "cow", "gender": "female",
+    "birth_date": "2024-01-15", "live_weight": "420.00",
+    "host_data": {"farm": "Mwanga Ranch"},
+})
+print(r.json()["results"][0])      # {'status': 'created', 'animal_id': 'COW-2025-0001', ...}
+
+# act as one of your synced users
+H2 = {**H, "X-Act-As-User": "U-123"}
+print(requests.get(f"{MT}${API}animals/COW-2025-0001/", headers=H2).status_code)`,
+  js: () => `const MT = "${ORIGIN}";
+const H = { "X-Integration-Key": "<your integration key>", "Content-Type": "application/json" };
+
+console.log(await (await fetch(\`\${MT}${API}status/\`, { headers: H })).json());
+
+const res = await fetch(\`\${MT}${API}animals/sync/\`, {
+  method: "POST", headers: H,
+  body: JSON.stringify({ external_id: "COW-2025-0001", species: "cow", gender: "female",
+                         birth_date: "2024-01-15", live_weight: "420.00",
+                         host_data: { farm: "Mwanga Ranch" } }),
+});
+console.log((await res.json()).results[0]);`
+};
+let snip = 'curl';
+function renderSnip() { $('#snip').textContent = SNIPS[snip](); $$('#snipTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.snip === snip)); }
+$$('#snipTabs button').forEach(b => b.onclick = () => { snip = b.dataset.snip; renderSnip(); });
+$('#snipCopy').onclick = () => copyText($('#snip').textContent);
+renderSnip();
+
+/* ---------- walkthrough ---------- */
+let steps = [], vars = {}, runId = '';
+const newRunId = () => Array.from(crypto.getRandomValues(new Uint8Array(5)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+function setRun(id) { runId = id; vars = { run: id }; $('#runId').textContent = id; renderVars(); steps.forEach(s => { if (s.ta) s.ta.value = bodyText(s); setState(s, ''); s.out.replaceChildren(); }); }
+function renderVars() {
+  const names = Object.keys(vars).filter(k => k !== 'run');
+  $('#varList').replaceChildren(...(names.length ? names.map(k => el('span', {}, `${k} = ${vars[k]}`)) : [el('span', { class: 'muted' }, 'nothing yet')]));
+}
+function fill(text) {
+  const need = k => { if (!(k in vars)) throw new Error(`Missing value “${k}” — run the earlier step that captures it first.`); return vars[k]; };
+  text = text.replace(/"\{\{\s*(\w+)\s*\}\}"/g, (_, k) => JSON.stringify(need(k)));
+  return text.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => String(need(k)));
+}
+const bodyText = s => s.body === undefined ? '' : JSON.stringify(s.body, null, 2).replace(/\{\{run\}\}/g, runId);
+const dig = (o, path) => path.split('.').reduce((a, p) => a === undefined || a === null ? undefined : a[p], o);
+function setState(s, st) { s.card.className = 'step ' + st; }
+
+async function loadWalk() {
+  const list = await (await fetch(DOCS + 'walkthrough.json')).json();
+  steps = list.map((def, i) => buildStep(def, i));
+  $('#steps').replaceChildren(...steps.map(s => s.card));
+  setRun(newRunId());
+}
+function buildStep(def, i) {
+  const s = Object.assign({}, def, { i });
+  s.out = el('div', { class: 'out' });
+  const run = el('button', { class: 'btn small primary', onclick: () => runStep(s) }, 'Run');
+  const kids = [el('p', { class: 'muted' }, def.desc)];
+  if (def.act_as) kids.push(el('div', { class: 'kv' }, el('span', { class: 'pill' }, 'acting as ' + def.act_as.replace('{{run}}', '…')),));
+  if (def.body !== undefined) { s.ta = el('textarea', { spellcheck: 'false', rows: String(Math.min(18, bodyText(s).split('\n').length + 1)) }); kids.push(s.ta); }
+  kids.push(s.out);
+  s.card = el('div', { class: 'step' },
+    el('div', { class: 'head' }, el('span', { class: 'num' }, String(i + 1)), el('span', { class: 'title' }, def.title),
+      el('span', { class: 'verb ' + def.method }, def.method), el('code', {}, def.path.replace('{{run}}', '…').replace('/api/v2/', '…/')), run),
+    el('div', { class: 'body' }, kids));
+  return s;
+}
+async function runStep(s) {
+  setState(s, 'run'); s.out.replaceChildren(el('span', { class: 'muted' }, 'running…'));
+  let path, act, body;
+  try {
+    path = fill(s.path); act = s.act_as ? fill(s.act_as) : '';
+    if (s.ta) body = JSON.parse(fill(s.ta.value));
+  } catch (e) { setState(s, 'bad'); s.out.replaceChildren(el('div', { class: 'pill bad' }, e.message)); return false; }
+  if (!store.key) { setState(s, 'bad'); s.out.replaceChildren(el('div', { class: 'pill bad' }, 'Paste your integration key in the bar above first.')); return false; }
+  const r = await api(s.method, path, body, { act, blob: s.type === 'blob' });
+  const itemErrors = r.json && r.json.summary && r.json.summary.error > 0;
+  const state = !r.ok ? 'bad' : itemErrors ? 'warn' : 'ok';
+  setState(s, state);
+  const meta = el('div', { class: 'kv' }, el('span', { class: 'pill ' + (state === 'ok' ? 'ok' : state === 'warn' ? 'warn' : 'bad') }, r.status ? `HTTP ${r.status}` : 'network error'), el('span', { class: 'muted' }, `${r.ms} ms`),
+    el('code', {}, `${s.method} ${path}${act ? '  (as ' + act + ')' : ''}`));
+  const parts = [meta];
+  if (s.type === 'blob' && r.ok) {
+    const url = URL.createObjectURL(r.blob);
+    parts.push(el('div', { class: 'kv' }, el('a', { class: 'btn small primary', href: url, target: '_blank', rel: 'noopener', ...(s.mime === 'application/pdf' ? { download: `traceability-COW-${runId}.pdf` } : {}) }, s.mime === 'application/pdf' ? 'Download PDF' : 'Open printable report'), el('span', { class: 'muted' }, `${Math.round(r.blob.size / 1024)} KB`)));
+  } else {
+    if (s.view === 'report' && r.json) parts.push(reportView(r.json));
+    parts.push(el('details', { ...(s.view === 'report' ? {} : { open: '' }) }, el('summary', {}, 'Response'), el('pre', {}, el('code', {}, pretty(r).slice(0, 30000)))));
+  }
+  s.out.replaceChildren(...parts);
+  if (r.ok && s.save && r.json) { for (const [name, p] of Object.entries(s.save)) { const v = dig(r.json, p); if (v !== undefined) vars[name] = v; } renderVars(); }
+  return r.ok && !itemErrors;
+}
+function reportView(j) {
+  const sm = j.summary || {}, a = j.animal || {};
+  const rows = (j.timeline || []).map(e => el('tr', {}, el('td', {}, (e.at || '').replace('T', ' ').slice(0, 16) || '—'), el('td', {}, e.stage), el('td', {}, e.description), el('td', {}, (e.actor && e.actor.name) || e.location || '')));
+  return el('div', {}, el('div', { class: 'kv' },
+    el('span', { class: 'pill ok' }, 'animal ' + a.animal_id), el('span', { class: 'pill' }, a.lifecycle_status || ''),
+    el('span', { class: 'pill' }, `${sm.products ?? 0} product(s)`), el('span', { class: 'pill' }, `${sm.sales ?? 0} sale(s)`), el('span', { class: 'pill' }, `${sm.revenue ?? 0} ${sm.currency || ''}`)),
+    el('div', { style: 'overflow:auto' }, el('table', {}, el('thead', {}, el('tr', {}, ...['When', 'Stage', 'What', 'Who / where'].map(h => el('th', {}, h)))), el('tbody', {}, rows))));
+}
+$('#runAll').onclick = async () => {
+  const btn = $('#runAll'); btn.disabled = true;
+  for (const s of steps) { const ok = await runStep(s); if (!ok && s.type !== 'blob') { s.card.scrollIntoView({ block: 'center' }); break; } }
+  btn.disabled = false; connect(true);
+};
+$('#newRun').onclick = () => setRun(newRunId());
+
+/* ---------- explorer ---------- */
+let ui = null, uiFull = false;
+function loadExplorer() {
+  const want = $('#fullApi').checked;
+  if (ui && uiFull === want) return;
+  if (typeof SwaggerUIBundle === 'undefined') { $('#swagger').textContent = 'Could not load the explorer (CDN blocked?). Use the OpenAPI download above in Postman or Insomnia.'; return; }
+  uiFull = want;
+  const url = want ? '/api/schema/?format=json' : DOCS + 'openapi.json';
+  $('#swagger').replaceChildren();
+  ui = SwaggerUIBundle({
+    url, dom_id: '#swagger', deepLinking: false, docExpansion: 'list', defaultModelsExpandDepth: 0, tryItOutEnabled: true, persistAuthorization: false,
+    requestInterceptor: req => {
+      if (store.key) req.headers['X-Integration-Key'] = store.key;
+      if (store.act) req.headers['X-Act-As-User'] = store.act;
+      return req;
+    },
+  });
+}
+$('#fullApi').onchange = loadExplorer;
+
+/* ---------- webhooks lab ---------- */
+let evCatalog = [];
+async function loadEvents() {
+  if (!evCatalog.length) {
+    evCatalog = await (await fetch(DOCS + 'events.json')).json();
+    $('#evSel').replaceChildren(...evCatalog.map((e, i) => el('option', { value: i }, e.type)));
+    $('#evSel').onchange = showEvent; showEvent();
+    $('#tsIn').value = Math.floor(Date.now() / 1000);
+  }
+  refreshLog();
+}
+const curEvent = () => evCatalog[+$('#evSel').value];
+function showEvent() { const e = curEvent(); $('#evWhen').textContent = 'Fires when: ' + e.when; $('#evJson').textContent = JSON.stringify(e.payload, null, 2); }
+$('#evCopy').onclick = () => copyText($('#evJson').textContent);
+$('#useSample').onclick = () => { $('#bodyIn').value = compact(curEvent().payload); $('#tsIn').value = Math.floor(Date.now() / 1000); };
+async function hmacHex(secret, msg) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(msg)))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+$('#signBtn').onclick = async () => {
+  const secret = $('#secIn').value, ts = $('#tsIn').value.trim(), body = $('#bodyIn').value;
+  const out = $('#sigOut');
+  if (!secret || !ts || !body) { out.replaceChildren(el('div', { class: 'pill warn' }, 'Fill in the secret, timestamp and body.')); return; }
+  if (!crypto.subtle) { out.replaceChildren(el('div', { class: 'pill bad' }, 'WebCrypto needs https.')); return; }
+  const sig = 'v1=' + await hmacHex(secret, `${ts}.${body}`);
+  const parts = [el('div', { class: 'kv' }, el('code', {}, 'X-MeatTrace-Signature: ' + sig))];
+  const given = $('#sigIn').value.trim();
+  if (given) parts.push(el('div', { class: 'pill ' + (given === sig ? 'ok' : 'bad') }, given === sig ? '✓ signature matches — your verification logic is right' : '✗ does not match: check the secret, the timestamp and that the body is byte-for-byte what you received'));
+  const age = Math.abs(Date.now() / 1000 - Number(ts));
+  if (age > 300) parts.push(el('div', { class: 'pill warn' }, `timestamp is ${Math.round(age / 60)} min from now — a receiver should reject anything older than ~5 min`));
+  out.replaceChildren(...parts);
+  $('#curlWrap').style.display = '';
+  const ev = (() => { try { return JSON.parse(body); } catch (_) { return {}; } })();
+  $('#curlOut').textContent = `curl -X POST 'https://YOUR-RECEIVER/hook' \\
+  -H 'Content-Type: application/json' \\
+  -H 'X-MeatTrace-Event: ${ev.type || 'animal.slaughtered'}' \\
+  -H 'X-MeatTrace-Event-Id: ${ev.id || ''}' \\
+  -H 'X-MeatTrace-Timestamp: ${ts}' \\
+  -H 'X-MeatTrace-Signature: ${sig}' \\
+  --data-binary '${body.replace(/'/g, "'\\''")}'`;
+};
+$('#curlCopy').onclick = () => copyText($('#curlOut').textContent);
+async function refreshLog() {
+  if (!store.key) return;
+  const r = await api('GET', API + 'webhooks/?limit=15');
+  const tb = $('#logTable tbody');
+  if (!r.json || !r.json.results) { tb.replaceChildren(el('tr', {}, el('td', { colspan: 6, class: 'muted' }, 'Connect first to see deliveries.'))); return; }
+  if (!r.json.results.length) { tb.replaceChildren(el('tr', {}, el('td', { colspan: 6, class: 'muted' }, 'No events yet. Run the walkthrough or send a test ping.'))); return; }
+  tb.replaceChildren(...r.json.results.map(e => el('tr', {}, el('td', {}, e.event_type), el('td', {}, e.animal_id || '—'),
+    el('td', {}, el('span', { class: 'pill ' + (e.status === 'delivered' ? 'ok' : e.status === 'failed' ? 'bad' : 'warn') }, e.status + (e.last_status_code ? ' · ' + e.last_status_code : e.last_error ? ' · ' + e.last_error : ''))),
+    el('td', {}, String(e.attempts)), el('td', {}, (e.created_at || '').replace('T', ' ').slice(5, 16)),
+    el('td', {}, el('button', { class: 'btn small', onclick: async () => { const x = await api('POST', API + `webhooks/${e.event_id}/redeliver/`, {}); toast(x.ok ? 'Resent: ' + x.json.status : 'Failed'); refreshLog(); } }, 'Resend')))));
+}
+$('#logBtn').onclick = refreshLog;
+$('#pingBtn').onclick = async () => {
+  const out = $('#pingOut'); out.replaceChildren(el('span', { class: 'muted' }, 'sending…'));
+  const r = await api('POST', API + 'webhooks/ping/', {});
+  if (r.ok) out.replaceChildren(el('div', { class: 'pill ' + (r.json.status === 'delivered' ? 'ok' : 'warn') }, `ping ${r.json.status}` + (r.json.last_status_code ? ` — your server answered ${r.json.last_status_code}` : r.json.last_error ? ` — ${r.json.last_error}` : '')));
+  else out.replaceChildren(el('div', { class: 'pill bad' }, r.json && r.json.code === 'webhook_not_configured' ? 'No receiver URL is configured for your key yet — send it to us.' : `HTTP ${r.status}`));
+  refreshLog(); connect(true);
+};
+const RX = {
+  py: `import hashlib, hmac, json, time
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+SECRET = b"<signing secret we gave you>"
+seen = set()   # use a real store (database / Redis) in production
+
+@app.post("/hooks/meattrace")
+def meattrace():
+    raw = request.get_data()                       # the RAW bytes, not re-serialised JSON
+    ts = request.headers["X-MeatTrace-Timestamp"]
+    if abs(time.time() - int(ts)) > 300:
+        abort(400)                                 # too old: possible replay
+    good = hmac.new(SECRET, ts.encode() + b"." + raw, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest("v1=" + good, request.headers["X-MeatTrace-Signature"]):
+        abort(401)
+    event = json.loads(raw)
+    if event["id"] in seen:                        # at-least-once delivery
+        return "", 204
+    seen.add(event["id"])
+    handle(event["type"], event["animal_id"], event["data"])   # do the work, ideally async
+    return "", 204`,
+  js: `import express from "express";
+import crypto from "node:crypto";
+
+const app = express();
+const SECRET = "<signing secret we gave you>";
+const seen = new Set();   // use a real store in production
+
+app.post("/hooks/meattrace", express.raw({ type: "application/json" }), (req, res) => {
+  const ts = req.header("X-MeatTrace-Timestamp");
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return res.sendStatus(400);
+  const good = "v1=" + crypto.createHmac("sha256", SECRET).update(ts + ".").update(req.body).digest("hex");
+  const sent = req.header("X-MeatTrace-Signature") || "";
+  if (sent.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sent), Buffer.from(good))) return res.sendStatus(401);
+  const event = JSON.parse(req.body);
+  if (seen.has(event.id)) return res.sendStatus(204);   // at-least-once delivery
+  seen.add(event.id);
+  handle(event.type, event.animal_id, event.data);       // do the work, ideally async
+  res.sendStatus(204);
+});`,
+  php: `<?php
+$secret = getenv('MEATTRACE_WEBHOOK_SECRET');
+$raw = file_get_contents('php://input');                    // the RAW body
+$ts  = $_SERVER['HTTP_X_MEATTRACE_TIMESTAMP'] ?? '';
+if (abs(time() - (int)$ts) > 300) { http_response_code(400); exit; }
+$good = 'v1=' . hash_hmac('sha256', $ts . '.' . $raw, $secret);
+if (!hash_equals($good, $_SERVER['HTTP_X_MEATTRACE_SIGNATURE'] ?? '')) { http_response_code(401); exit; }
+$event = json_decode($raw, true);
+// de-duplicate on $event['id'] (at-least-once delivery), then handle $event['type']
+http_response_code(204);`
+};
+let rx = 'py';
+function renderRx() { $('#rxCode').textContent = RX[rx]; $$('#rxTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.rx === rx)); }
+$$('#rxTabs button').forEach(b => b.onclick = () => { rx = b.dataset.rx; renderRx(); });
+$('#rxCopy').onclick = () => copyText($('#rxCode').textContent);
+renderRx();
+
+/* ---------- guide ---------- */
+let guideLoaded = false;
+async function loadGuide() {
+  if (guideLoaded) return; guideLoaded = true;
+  const md = await (await fetch(DOCS + 'guide.md')).text();
+  const body = $('#guideBody');
+  if (typeof marked === 'undefined') { body.replaceChildren(el('pre', {}, md)); return; }
+  body.innerHTML = marked.parse(md);   // our own document, served from this server
+  const toc = $('#toc'); toc.replaceChildren();
+  $$('h2, h3', body).forEach((h, i) => { h.id = 'g' + i; toc.append(el('a', { href: '#g' + i, class: h.tagName.toLowerCase(), onclick: e => { e.preventDefault(); h.scrollIntoView(); } }, h.textContent)); });
+}
+
+/* ---------- boot ---------- */
+loadWalk();
+showTab(location.hash.slice(1) || 'start');
+if (store.key) connect(true); else updateProgress();
+</script>
+</body>
+</html>

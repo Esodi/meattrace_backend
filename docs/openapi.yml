@@ -3978,6 +3978,25 @@ paths:
               type: array
               items:
                 $ref: '#/components/schemas/AnimalSyncRequest'
+            examples:
+              AnAnimalWithItsPre-slaughterRecord:
+                value:
+                - external_id: COW-DEMO1
+                  abbatoir_external_id: U-AB-DEMO1
+                  species: cow
+                  gender: female
+                  breed: Boran
+                  birth_date: '2024-01-15'
+                  live_weight: '420.00'
+                  host_data:
+                    farm: Mwanga Ranch
+                    dam_id: COW-2019-0042
+                    events:
+                    - type: vaccination
+                      date: '2025-03-01'
+                      description: FMD booster
+                      location: Mwanga Ranch
+                summary: An animal with its pre-slaughter record
           application/x-www-form-urlencoded:
             schema:
               type: array
@@ -4098,6 +4117,22 @@ paths:
               type: array
               items:
                 $ref: '#/components/schemas/OrganizationSyncRequest'
+            examples:
+              AProcessingUnitAndAShop:
+                value:
+                - - kind: processing_unit
+                    external_id: PU-DEMO1
+                    name: Demo Processing DEMO1
+                    location: Dar es Salaam
+                    latitude: '-6.8000'
+                    longitude: '39.2800'
+                  - kind: shop
+                    external_id: SH-DEMO1
+                    name: Demo Butchery DEMO1
+                    location: Kariakoo, Dar es Salaam
+                    latitude: '-6.8180'
+                    longitude: '39.2740'
+                summary: A processing unit and a shop
           application/x-www-form-urlencoded:
             schema:
               type: array
@@ -4189,6 +4224,24 @@ paths:
               type: array
               items:
                 $ref: '#/components/schemas/UserSyncRequest'
+            examples:
+              Slaughterhouse,ProcessorAndShopOwner:
+                value:
+                - - external_id: U-AB-DEMO1
+                    role: abbatoir
+                    first_name: Juma
+                    last_name: Mwangi
+                  - external_id: U-PR-DEMO1
+                    role: processor
+                    first_name: Neema
+                    last_name: Komba
+                    processing_unit_external_id: PU-DEMO1
+                  - external_id: U-SH-DEMO1
+                    role: shopowner
+                    first_name: Asha
+                    last_name: Said
+                    shop_external_id: SH-DEMO1
+                summary: Slaughterhouse, processor and shop owner
           application/x-www-form-urlencoded:
             schema:
               type: array

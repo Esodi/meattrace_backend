@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import SimpleRouter
 
-from . import views
+from . import portal, views
 
 router = SimpleRouter()
 router.register(r'animals', views.ExternalAnimalViewSet, basename='integration-animals')
@@ -9,6 +9,12 @@ router.register(r'animals', views.ExternalAnimalViewSet, basename='integration-a
 # Explicit routes come first: the router's animals/<animal_id>/ would otherwise
 # swallow animals/sync/.
 urlpatterns = [
+    # Public developer portal (no key needed to read it)
+    path('docs/', portal.portal, name='integration-portal'),
+    path('docs/guide.md', portal.guide, name='integration-portal-guide'),
+    path('docs/walkthrough.json', portal.walkthrough, name='integration-portal-walkthrough'),
+    path('docs/events.json', portal.events, name='integration-portal-events'),
+    path('docs/openapi.json', portal.IntegrationSchemaView.as_view(), name='integration-schema'),
     path('status/', views.IntegrationStatusView.as_view(), name='integration-status'),
     path('auth/token/', views.TokenView.as_view(), name='integration-token'),
     path('references/', views.ReferenceLookupView.as_view(), name='integration-references'),

@@ -12,7 +12,7 @@ processing units, shops   ──► organizations/sync
 host UI / admin           ◄── traceability (JSON · print · PDF)
 ```
 
-Full machine-readable contract: [`openapi.yml`](openapi.yml) (also live at `/api/docs/`, `/api/redoc/`, `/api/schema/`). Regenerate with `python manage.py spectacular --file docs/openapi.yml`.
+**Interactive portal:** open `/api/v2/integration/docs/` on any environment for a guided walkthrough you can run, an API explorer with *Try it out*, a webhook signature lab and this guide. Machine-readable contract: [`openapi.yml`](openapi.yml) (the whole API; also live at `/api/schema/`, `/api/docs/`, `/api/redoc/`) and the integration-only schema at `/api/v2/integration/docs/openapi.json`. Regenerate the file with `python manage.py spectacular --file docs/openapi.yml`.
 
 ## 1. Configuration
 

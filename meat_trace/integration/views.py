@@ -5,7 +5,7 @@ import logging
 from django.contrib.auth.models import User
 from django.http import HttpResponse
 from django.shortcuts import render
-from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiExample, OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import MethodNotAllowed
@@ -19,6 +19,7 @@ from ..views import AnimalViewSet, _get_user_shop_ids
 from . import services, webhooks
 from .authentication import resolve_external_user
 from .permissions import IsHostService
+from .portal_content import WALKTHROUGH
 from .report import build_animal_report
 from .serializers import (
     AnimalSyncSerializer, OrganizationSyncSerializer, TokenRequestSerializer, UserSyncSerializer,
@@ -27,6 +28,15 @@ from .serializers import (
 logger = logging.getLogger(__name__)
 
 MAX_BATCH = 500
+
+
+def _example(step_id, name):
+    """A request example taken from the portal's walkthrough, with {{run}} filled in."""
+    import json
+    step = next(s for s in WALKTHROUGH if s['id'] == step_id)
+    return OpenApiExample(name, value=json.loads(json.dumps(step['body']).replace('{{run}}', 'DEMO1')),
+                          request_only=True)
+
 
 _SyncResult = inline_serializer('SyncResult', {
     'summary': inline_serializer('SyncSummary', {
@@ -72,6 +82,7 @@ class _SyncView(APIView):
 
 
 @extend_schema(request=OrganizationSyncSerializer(many=True), responses=_SyncResult,
+               examples=[_example('organizations', 'A processing unit and a shop')],
                summary='Upsert processing units / shops from the host app')
 class OrganizationSyncView(_SyncView):
     item_serializer = OrganizationSyncSerializer
@@ -79,6 +90,7 @@ class OrganizationSyncView(_SyncView):
 
 
 @extend_schema(request=UserSyncSerializer(many=True), responses=_SyncResult,
+               examples=[_example('users', 'Slaughterhouse, processor and shop owner')],
                summary='Upsert users (any role, admins included) from the host app')
 class UserSyncView(_SyncView):
     item_serializer = UserSyncSerializer
@@ -86,6 +98,7 @@ class UserSyncView(_SyncView):
 
 
 @extend_schema(request=AnimalSyncSerializer(many=True), responses=_SyncResult,
+               examples=[_example('animal', 'An animal with its pre-slaughter record')],
                summary='Register/update animals from the host app, keeping the host animal id')
 class AnimalSyncView(_SyncView):
     item_serializer = AnimalSyncSerializer
