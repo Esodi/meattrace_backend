@@ -1,0 +1,41 @@
+---
+title: "MeatTrace Integration"
+description: "Your app owns the people and the animals. MeatTrace takes over at slaughter and prints the whole life of each animal."
+---
+
+MeatTrace is the back half of a livestock traceability chain. Your app knows each animal from birth: its farm, parents, vaccinations and the people who work with it. MeatTrace starts at **slaughter** and follows the animal through processing, products, shops and the final sale.
+
+Everything uses **your own ids**. The id you register an animal with is its id in every response, QR page and report, so you never keep a mapping table.
+
+## How the pieces fit
+
+<Steps>
+  <Step title="Sync">
+    Send your organizations, users and animals to MeatTrace. Sending the same record twice is harmless.
+  </Step>
+  <Step title="Work the chain">
+    Slaughter, transfer, receive, make products, ship to shops and sell. Your server runs each action as the right person, or your users call MeatTrace directly with a token you mint.
+  </Step>
+  <Step title="Get it back">
+    Receive signed webhook events as things happen, and print the full traceability report (JSON, printable page or PDF) whenever you need it.
+  </Step>
+</Steps>
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Make your first calls in a few minutes.
+  </Card>
+  <Card title="Authentication" icon="key" href="/authentication">
+    The integration key, acting as a user, and user tokens.
+  </Card>
+  <Card title="Webhooks" icon="bolt" href="/guides/webhooks">
+    Signed events for slaughter, transfers, products and sales.
+  </Card>
+  <Card title="Live test portal" icon="flask" href="https://dev.shambabora.co.tz/api/v2/integration/docs/">
+    A guided walkthrough you can run, plus a webhook signature lab.
+  </Card>
+</CardGroup>
+
+<Note>
+  This site is the reference. To try things live, use the **test portal**. It runs a whole animal life against the real server, and your key stays in your browser tab.
+</Note>

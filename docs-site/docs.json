@@ -1,0 +1,66 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "MeatTrace Integration",
+  "description": "Connect your app to MeatTrace: sync users and animals, follow them from slaughter to sale, and print the full traceability report.",
+  "colors": {
+    "primary": "#0f6b5c",
+    "light": "#35b59d",
+    "dark": "#0f6b5c"
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "quickstart",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Working with MeatTrace",
+            "pages": [
+              "guides/syncing-data",
+              "guides/animals",
+              "guides/traceability-report",
+              "guides/webhooks",
+              "guides/importing-existing-data"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "guides/errors-and-limits"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "openapi": "openapi.json"
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Live test portal",
+        "href": "https://dev.shambabora.co.tz/api/v2/integration/docs/"
+      }
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "none"
+    }
+  }
+}

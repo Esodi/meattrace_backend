@@ -1,0 +1,61 @@
+---
+title: "Authentication"
+description: "How your server proves who it is, and how it acts for one of your users."
+---
+
+## The integration key
+
+Your server authenticates with a long secret called the **integration key**. Send it in a header on every request:
+
+```http
+X-Integration-Key: <your key>
+```
+
+- The key has a **name** (for example `TAG-SEAL`). MeatTrace stamps that name on everything you sync, so it knows which records came from you.
+- Used alone, the key runs as a built-in **admin** service account. That is what you want for syncing data and reading reports.
+- Staging and production have **different keys**.
+
+<Warning>
+  Keep the key on your server. Anyone who holds it can read and change your data in MeatTrace. If it leaks, ask the MeatTrace team to replace it: the old key stops working immediately.
+</Warning>
+
+## Acting as one of your users
+
+Most actions in MeatTrace belong to one person: a slaughterhouse worker slaughters, a processor receives, a shop owner sells. Add a second header to run a call as that person:
+
+```http
+X-Integration-Key: <your key>
+X-Act-As-User: <your user id>
+```
+
+MeatTrace then:
+
+- applies **that user's role rules**. A slaughterhouse worker only sees their own animals, and a shop owner only sees their own shop's products.
+- records **who did it** (for example "received by Neema").
+
+| You want to | Use |
+|---|---|
+| Sync users, organizations and animals; read reports; check status | The key alone |
+| Slaughter, transfer, receive, make products, ship or sell as a person | The key plus `X-Act-As-User` |
+
+The user must already be synced. See [Syncing your data](/guides/syncing-data).
+
+## Letting your users call MeatTrace directly
+
+If your own mobile or web app should talk to MeatTrace without going through your server, your server asks for a short-lived token for that user and hands it to the app:
+
+```bash
+curl -s -X POST https://YOUR-BASE-URL/api/v2/integration/auth/token/ \
+  -H "X-Integration-Key: $MT_KEY" -H "Content-Type: application/json" \
+  -d '{"external_user_id": "U-123"}'
+```
+
+The response holds an `access` token (use it as `Authorization: Bearer ...`), a `refresh` token, and the user's profile. Refresh with `POST /api/v2/token/refresh/`. Calls made with such a token follow the same role rules as acting as that user.
+
+## Sign-in is yours
+
+When your app owns identity, MeatTrace closes its own sign-up and password login. Those endpoints answer `403` with the code `host_managed_identity`. Users exist in MeatTrace only because you synced them, and they never have a MeatTrace password.
+
+## Endpoints that need the key itself
+
+Sync, token, status, references and webhook endpoints require the key. They cannot be called through an acting-as user or a user token.

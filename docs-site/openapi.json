@@ -1,0 +1,3124 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MeatTrace Integration API",
+    "version": "1.0.0",
+    "description": "Server-to-server API for the host app. Authenticate with the X-Integration-Key header; add X-Act-As-User to run a call as one of your synced users."
+  },
+  "paths": {
+    "/api/v2/integration/animals/": {
+      "get": {
+        "operationId": "animals_list",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "parameters": [
+          {
+            "name": "ordering",
+            "required": false,
+            "in": "query",
+            "description": "Which field to use when ordering the results.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "A search term.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAnimalList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "post": {
+        "operationId": "animals_create",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "tags": [
+          "animals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/{animal_id}/": {
+      "get": {
+        "operationId": "animals_retrieve",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "put": {
+        "operationId": "animals_update",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "operationId": "animals_partial_update",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAnimalRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAnimalRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAnimalRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      },
+      "delete": {
+        "operationId": "animals_destroy",
+        "description": "Prevent deletion of slaughtered animals",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No response body"
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/{animal_id}/slaughter/": {
+      "patch": {
+        "operationId": "animals_slaughter_partial_update",
+        "description": "Slaughter an animal and create slaughter parts if carcass measurement exists",
+        "summary": "Mark the animal as slaughtered",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAnimalRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAnimalRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchedAnimalRequest"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/{animal_id}/traceability/": {
+      "get": {
+        "operationId": "animals_traceability_retrieve",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "summary": "Full-chain traceability report (JSON): host data, slaughter, parts, products, sales",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/{animal_id}/traceability/pdf/": {
+      "get": {
+        "operationId": "animals_traceability_pdf_retrieve",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "summary": "Traceability report as a PDF download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/{animal_id}/traceability/print/": {
+      "get": {
+        "operationId": "animals_traceability_print_retrieve",
+        "description": "The regular animal API, addressed by the host's animal id instead of the\ninternal primary key: slaughter, transfer, receive, reject, ... all work\nunchanged. Animals are created/updated through ``animals/sync/`` only.",
+        "summary": "Printable HTML traceability report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animal_id",
+            "schema": {
+              "type": "string",
+              "pattern": "^[^/]+$"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/by-status/": {
+      "get": {
+        "operationId": "animals_by_status_retrieve",
+        "description": "Get animals filtered by lifecycle status",
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/my_transferred_animals/": {
+      "get": {
+        "operationId": "animals_my_transferred_animals_retrieve",
+        "description": "Alias for transferred_animals - used by Flutter app",
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/receive_animals/": {
+      "post": {
+        "operationId": "animals_receive_animals_create",
+        "description": "Receive animals/parts at processing unit",
+        "tags": [
+          "animals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/sync/": {
+      "post": {
+        "operationId": "animals_sync_create",
+        "description": "Accepts one object, a list, or {\"items\": [...]}; every item is applied\nindependently and reported back in input order.",
+        "summary": "Register/update animals from the host app, keeping the host animal id",
+        "tags": [
+          "animals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AnimalSyncRequest"
+                }
+              },
+              "examples": {
+                "AnAnimalWithItsPre-slaughterRecord": {
+                  "value": [
+                    {
+                      "external_id": "COW-DEMO1",
+                      "abbatoir_external_id": "U-AB-DEMO1",
+                      "species": "cow",
+                      "gender": "female",
+                      "breed": "Boran",
+                      "birth_date": "2024-01-15",
+                      "live_weight": "420.00",
+                      "host_data": {
+                        "farm": "Mwanga Ranch",
+                        "dam_id": "COW-2019-0042",
+                        "events": [
+                          {
+                            "type": "vaccination",
+                            "date": "2025-03-01",
+                            "description": "FMD booster",
+                            "location": "Mwanga Ranch"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "summary": "An animal with its pre-slaughter record"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AnimalSyncRequest"
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AnimalSyncRequest"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/transfer/": {
+      "post": {
+        "operationId": "animals_transfer_create",
+        "description": "Transfer animals to a processing unit",
+        "tags": [
+          "animals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/animals/transferred_animals/": {
+      "get": {
+        "operationId": "animals_transferred_animals_retrieve",
+        "description": "Get animals transferred by the current user",
+        "tags": [
+          "animals"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Animal"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/auth/token/": {
+      "post": {
+        "operationId": "auth_token_create",
+        "description": "Lets the host's backend mint a MeatTrace JWT for one of its synced users,\nso that user's app can call MeatTrace directly with normal role rules.",
+        "summary": "Mint a JWT for a synced host user",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequestRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequestRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationToken"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/organizations/sync/": {
+      "post": {
+        "operationId": "organizations_sync_create",
+        "description": "Accepts one object, a list, or {\"items\": [...]}; every item is applied\nindependently and reported back in input order.",
+        "summary": "Upsert processing units / shops from the host app",
+        "tags": [
+          "organizations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OrganizationSyncRequest"
+                }
+              },
+              "examples": {
+                "AProcessingUnitAndAShop": {
+                  "value": [
+                    [
+                      {
+                        "kind": "processing_unit",
+                        "external_id": "PU-DEMO1",
+                        "name": "Demo Processing DEMO1",
+                        "location": "Dar es Salaam",
+                        "latitude": "-6.8000",
+                        "longitude": "39.2800"
+                      },
+                      {
+                        "kind": "shop",
+                        "external_id": "SH-DEMO1",
+                        "name": "Demo Butchery DEMO1",
+                        "location": "Kariakoo, Dar es Salaam",
+                        "latitude": "-6.8180",
+                        "longitude": "39.2740"
+                      }
+                    ]
+                  ],
+                  "summary": "A processing unit and a shop"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OrganizationSyncRequest"
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OrganizationSyncRequest"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/references/": {
+      "get": {
+        "operationId": "references_retrieve",
+        "description": "Translate between host ids and MeatTrace ids.",
+        "summary": "Look up host id <-> MeatTrace id mappings (animals use the host id directly)",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "external_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string"
+            },
+            "description": "user | processing_unit | shop"
+          },
+          {
+            "in": "query",
+            "name": "local_id",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "references"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/status/": {
+      "get": {
+        "operationId": "status_retrieve",
+        "summary": "Check the integration key and see what has been synced",
+        "tags": [
+          "status"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationStatus"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/users/sync/": {
+      "post": {
+        "operationId": "users_sync_create",
+        "description": "Accepts one object, a list, or {\"items\": [...]}; every item is applied\nindependently and reported back in input order.",
+        "summary": "Upsert users (any role, admins included) from the host app",
+        "tags": [
+          "users"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSyncRequest"
+                }
+              },
+              "examples": {
+                "Slaughterhouse,ProcessorAndShopOwner": {
+                  "value": [
+                    [
+                      {
+                        "external_id": "U-AB-DEMO1",
+                        "role": "abbatoir",
+                        "first_name": "Juma",
+                        "last_name": "Mwangi"
+                      },
+                      {
+                        "external_id": "U-PR-DEMO1",
+                        "role": "processor",
+                        "first_name": "Neema",
+                        "last_name": "Komba",
+                        "processing_unit_external_id": "PU-DEMO1"
+                      },
+                      {
+                        "external_id": "U-SH-DEMO1",
+                        "role": "shopowner",
+                        "first_name": "Asha",
+                        "last_name": "Said",
+                        "shop_external_id": "SH-DEMO1"
+                      }
+                    ]
+                  ],
+                  "summary": "Slaughterhouse, processor and shop owner"
+                }
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSyncRequest"
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/UserSyncRequest"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncResult"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/webhooks/": {
+      "get": {
+        "operationId": "webhooks_retrieve",
+        "description": "Delivery log of the events sent to the host (also the place to spot failures).",
+        "summary": "List outbound webhook events and their delivery state",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "animal_id",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_type",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Default 50, max 200"
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "type": "string"
+            },
+            "description": "pending | delivered | failed"
+          }
+        ],
+        "tags": [
+          "webhooks"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEventList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/webhooks/{event_id}/redeliver/": {
+      "post": {
+        "operationId": "webhooks_redeliver_create",
+        "summary": "Resend a webhook event (delivered, failed or still pending)",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "webhooks"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEventOut"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/api/v2/integration/webhooks/ping/": {
+      "post": {
+        "operationId": "webhooks_ping_create",
+        "description": "Sends a signed webhook.ping so the host can verify its receiver and signature check.",
+        "summary": "Send a test webhook.ping to the host",
+        "tags": [
+          "webhooks"
+        ],
+        "security": [
+          {
+            "jwtAuth": []
+          },
+          {
+            "IntegrationKey": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {
+            "tokenAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookEventOut"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Animal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "abbatoir_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "processing_unit_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "shop_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "carcass_measurement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CarcassMeasurement"
+              }
+            ],
+            "readOnly": true
+          },
+          "slaughter_parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlaughterPart"
+            },
+            "readOnly": true
+          },
+          "lifecycle_status": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_healthy": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_slaughtered_status": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_transferred_status": {
+            "type": "string",
+            "readOnly": true
+          },
+          "is_semi_transferred_status": {
+            "type": "string",
+            "readOnly": true
+          },
+          "slaughter_weight": {
+            "type": "string",
+            "readOnly": true
+          },
+          "total_waste_weight": {
+            "type": "string",
+            "readOnly": true
+          },
+          "current_age_months": {
+            "type": "string",
+            "readOnly": true
+          },
+          "weight_history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnimalWeightRecord"
+            },
+            "readOnly": true
+          },
+          "species": {
+            "$ref": "#/components/schemas/AnimalSpeciesEnum"
+          },
+          "age": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "description": "Age in months at registration"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Animal date of birth; when set, age is derived from it"
+          },
+          "live_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Live weight in kg before slaughter"
+          },
+          "remaining_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Remaining weight available for product creation"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnimalGenderEnum"
+              }
+            ],
+            "description": "Animal gender\n\n* `male` - Male\n* `female` - Female\n* `unknown` - Unknown"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the animal"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "slaughtered": {
+            "type": "boolean"
+          },
+          "slaughtered_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "transferred_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true
+          },
+          "animal_id": {
+            "type": "string",
+            "description": "Auto-generated unique animal identifier",
+            "maxLength": 50
+          },
+          "animal_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional custom animal name or tag",
+            "maxLength": 100
+          },
+          "breed": {
+            "type": "string",
+            "nullable": true,
+            "description": "Animal breed",
+            "maxLength": 100
+          },
+          "health_status": {
+            "type": "string",
+            "description": "Animal health status (e.g., healthy, sick, injured, quarantine)",
+            "maxLength": 50
+          },
+          "processed": {
+            "type": "boolean",
+            "description": "Indicates if the animal has been processed into products"
+          },
+          "photo": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "description": "Animal photo"
+          },
+          "external_source": {
+            "type": "string",
+            "description": "Host app that registered this animal (empty = registered locally)",
+            "maxLength": 50
+          },
+          "host_data": {
+            "description": "Pre-slaughter record supplied by the host app (birth, parentage, health, movements, ...)"
+          },
+          "host_synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last time the host app pushed this animal"
+          },
+          "rejection_status": {
+            "nullable": true,
+            "description": "Current rejection status\n\n* `pending` - Pending Review\n* `rejected` - Rejected\n* `appealed` - Appealed\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RejectionStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "rejection_reason_category": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category of rejection reason",
+            "maxLength": 20
+          },
+          "rejection_reason_specific": {
+            "type": "string",
+            "nullable": true,
+            "description": "Specific rejection reason",
+            "maxLength": 30
+          },
+          "rejection_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the rejection"
+          },
+          "rejected_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Date and time when the animal was rejected"
+          },
+          "appeal_status": {
+            "nullable": true,
+            "description": "Current appeal status\n\n* `pending` - Pending Review\n* `approved` - Approved\n* `denied` - Denied\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppealStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "appeal_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes about the appeal"
+          },
+          "appealed_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Date and time when the appeal was submitted"
+          },
+          "appeal_resolved_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Date and time when the appeal was resolved"
+          },
+          "abbatoir": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "transferred_to": {
+            "type": "integer",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rejected_by": {
+            "type": "integer",
+            "nullable": true,
+            "description": "User who rejected the animal"
+          }
+        },
+        "required": [
+          "abbatoir",
+          "abbatoir_name",
+          "age",
+          "appeal_resolved_at",
+          "appealed_at",
+          "carcass_measurement",
+          "created_at",
+          "current_age_months",
+          "id",
+          "is_healthy",
+          "is_semi_transferred_status",
+          "is_slaughtered_status",
+          "is_transferred_status",
+          "lifecycle_status",
+          "processing_unit_name",
+          "received_at",
+          "rejected_at",
+          "shop_name",
+          "slaughter_parts",
+          "slaughter_weight",
+          "total_waste_weight",
+          "transferred_at",
+          "weight_history"
+        ]
+      },
+      "AnimalGenderEnum": {
+        "enum": [
+          "male",
+          "female",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "* `male` - Male\n* `female` - Female\n* `unknown` - Unknown"
+      },
+      "AnimalRequest": {
+        "type": "object",
+        "properties": {
+          "species": {
+            "$ref": "#/components/schemas/AnimalSpeciesEnum"
+          },
+          "age": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "description": "Age in months at registration"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Animal date of birth; when set, age is derived from it"
+          },
+          "live_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Live weight in kg before slaughter"
+          },
+          "remaining_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Remaining weight available for product creation"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnimalGenderEnum"
+              }
+            ],
+            "description": "Animal gender\n\n* `male` - Male\n* `female` - Female\n* `unknown` - Unknown"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the animal"
+          },
+          "slaughtered": {
+            "type": "boolean"
+          },
+          "slaughtered_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "animal_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Auto-generated unique animal identifier",
+            "maxLength": 50
+          },
+          "animal_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional custom animal name or tag",
+            "maxLength": 100
+          },
+          "breed": {
+            "type": "string",
+            "nullable": true,
+            "description": "Animal breed",
+            "maxLength": 100
+          },
+          "health_status": {
+            "type": "string",
+            "description": "Animal health status (e.g., healthy, sick, injured, quarantine)",
+            "maxLength": 50
+          },
+          "processed": {
+            "type": "boolean",
+            "description": "Indicates if the animal has been processed into products"
+          },
+          "photo": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true,
+            "description": "Animal photo"
+          },
+          "external_source": {
+            "type": "string",
+            "description": "Host app that registered this animal (empty = registered locally)",
+            "maxLength": 50
+          },
+          "host_data": {
+            "description": "Pre-slaughter record supplied by the host app (birth, parentage, health, movements, ...)"
+          },
+          "host_synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last time the host app pushed this animal"
+          },
+          "rejection_status": {
+            "nullable": true,
+            "description": "Current rejection status\n\n* `pending` - Pending Review\n* `rejected` - Rejected\n* `appealed` - Appealed\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RejectionStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "rejection_reason_category": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category of rejection reason",
+            "maxLength": 20
+          },
+          "rejection_reason_specific": {
+            "type": "string",
+            "nullable": true,
+            "description": "Specific rejection reason",
+            "maxLength": 30
+          },
+          "rejection_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the rejection"
+          },
+          "appeal_status": {
+            "nullable": true,
+            "description": "Current appeal status\n\n* `pending` - Pending Review\n* `approved` - Approved\n* `denied` - Denied\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppealStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "appeal_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes about the appeal"
+          },
+          "transferred_to": {
+            "type": "integer",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rejected_by": {
+            "type": "integer",
+            "nullable": true,
+            "description": "User who rejected the animal"
+          }
+        },
+        "required": [
+          "age"
+        ]
+      },
+      "AnimalSpeciesEnum": {
+        "enum": [
+          "cow",
+          "pig",
+          "chicken",
+          "sheep",
+          "goat"
+        ],
+        "type": "string",
+        "description": "* `cow` - Cow\n* `pig` - Pig\n* `chicken` - Chicken\n* `sheep` - Sheep\n* `goat` - Goat"
+      },
+      "AnimalSyncGenderEnum": {
+        "enum": [
+          "male",
+          "female",
+          "unknown"
+        ],
+        "type": "string",
+        "description": "* `male` - male\n* `female` - female\n* `unknown` - unknown"
+      },
+      "AnimalSyncRequest": {
+        "type": "object",
+        "properties": {
+          "external_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The host's animal id. Becomes Animal.animal_id everywhere.",
+            "maxLength": 50
+          },
+          "abbatoir_external_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Host id of the slaughterhouse user that will slaughter the animal. Optional: animals can be pushed from birth and assigned later (send it again before slaughter). If the user has not been synced yet a placeholder is created and filled in by the later users/sync.",
+            "maxLength": 100
+          },
+          "species": {
+            "$ref": "#/components/schemas/AnimalSyncSpeciesEnum"
+          },
+          "gender": {
+            "$ref": "#/components/schemas/AnimalSyncGenderEnum"
+          },
+          "breed": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "animal_name": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "age_months": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "description": "Only needed when birth_date is unknown."
+          },
+          "live_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true
+          },
+          "health_status": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "host_data": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Everything the host knows from before slaughter (farm, parentage, vaccinations, movements...). Stored verbatim and printed on the traceability report. Optional \"events\": [{\"type\",\"date\",\"description\",\"location\"}] are merged into the report timeline."
+          }
+        },
+        "required": [
+          "external_id"
+        ]
+      },
+      "AnimalSyncSpeciesEnum": {
+        "enum": [
+          "cow",
+          "pig",
+          "chicken",
+          "sheep",
+          "goat"
+        ],
+        "type": "string",
+        "description": "* `cow` - cow\n* `pig` - pig\n* `chicken` - chicken\n* `sheep` - sheep\n* `goat` - goat"
+      },
+      "AnimalWeightRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "description": "Live weight in kg at the time of recording"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional note, e.g. measurement source",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "id",
+          "weight"
+        ]
+      },
+      "AnimalWeightRecordRequest": {
+        "type": "object",
+        "properties": {
+          "weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "description": "Live weight in kg at the time of recording"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recorded_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "description": "Optional note, e.g. measurement source",
+            "maxLength": 255
+          }
+        },
+        "required": [
+          "weight"
+        ]
+      },
+      "AppealStatusEnum": {
+        "enum": [
+          "pending",
+          "approved",
+          "denied",
+          "resolved"
+        ],
+        "type": "string",
+        "description": "* `pending` - Pending Review\n* `approved` - Approved\n* `denied` - Denied\n* `resolved` - Resolved"
+      },
+      "BlankEnum": {
+        "enum": [
+          ""
+        ]
+      },
+      "CarcassMeasurement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "animal_id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "carcass_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CarcassTypeEnum"
+              }
+            ],
+            "description": "Type of carcass measurement\n\n* `whole` - Whole Carcass\n* `split` - Split Carcass"
+          },
+          "head_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of head"
+          },
+          "torso_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of torso"
+          },
+          "left_carcass_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of left carcass"
+          },
+          "right_carcass_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of right carcass"
+          },
+          "feet_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of feet"
+          },
+          "whole_carcass_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of whole carcass"
+          },
+          "organs_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of organs"
+          },
+          "weight_unit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeightUnitEnum"
+              }
+            ],
+            "description": "Unit for weight measurements\n\n* `kg` - Kilograms\n* `lbs` - Pounds\n* `g` - Grams"
+          },
+          "measurements": {
+            "description": "JSON object containing measurement data: {'head_weight': {'value': 5.2, 'unit': 'kg'}, 'torso_weight': {'value': 45.8, 'unit': 'kg'}}"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "animal": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "animal",
+          "animal_id",
+          "id",
+          "updated_at"
+        ]
+      },
+      "CarcassMeasurementRequest": {
+        "type": "object",
+        "properties": {
+          "carcass_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CarcassTypeEnum"
+              }
+            ],
+            "description": "Type of carcass measurement\n\n* `whole` - Whole Carcass\n* `split` - Split Carcass"
+          },
+          "head_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of head"
+          },
+          "torso_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of torso"
+          },
+          "left_carcass_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of left carcass"
+          },
+          "right_carcass_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of right carcass"
+          },
+          "feet_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of feet"
+          },
+          "whole_carcass_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,8}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of whole carcass"
+          },
+          "organs_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Weight of organs"
+          },
+          "weight_unit": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeightUnitEnum"
+              }
+            ],
+            "description": "Unit for weight measurements\n\n* `kg` - Kilograms\n* `lbs` - Pounds\n* `g` - Grams"
+          },
+          "measurements": {
+            "description": "JSON object containing measurement data: {'head_weight': {'value': 5.2, 'unit': 'kg'}, 'torso_weight': {'value': 45.8, 'unit': 'kg'}}"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "animal": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "animal"
+        ]
+      },
+      "CarcassTypeEnum": {
+        "enum": [
+          "whole",
+          "split"
+        ],
+        "type": "string",
+        "description": "* `whole` - Whole Carcass\n* `split` - Split Carcass"
+      },
+      "IntegrationStatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "host_managed_identity": {
+            "type": "boolean"
+          },
+          "acting_as": {
+            "type": "string",
+            "nullable": true
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "webhook": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "acting_as",
+          "counts",
+          "host_managed_identity",
+          "source",
+          "status",
+          "webhook"
+        ]
+      },
+      "IntegrationToken": {
+        "type": "object",
+        "properties": {
+          "access": {
+            "type": "string"
+          },
+          "refresh": {
+            "type": "string"
+          },
+          "user": {
+            "type": "object",
+            "additionalProperties": {}
+          }
+        },
+        "required": [
+          "access",
+          "refresh",
+          "user"
+        ]
+      },
+      "KindEnum": {
+        "enum": [
+          "processing_unit",
+          "shop"
+        ],
+        "type": "string",
+        "description": "* `processing_unit` - processing_unit\n* `shop` - shop"
+      },
+      "MembershipRoleEnum": {
+        "enum": [
+          "owner",
+          "manager",
+          "supervisor",
+          "worker",
+          "quality_control"
+        ],
+        "type": "string",
+        "description": "* `owner` - owner\n* `manager` - manager\n* `supervisor` - supervisor\n* `worker` - worker\n* `quality_control` - quality_control"
+      },
+      "NullEnum": {
+        "enum": [
+          null
+        ]
+      },
+      "OrganizationSyncRequest": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/KindEnum"
+          },
+          "external_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "latitude": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,6})?$",
+            "nullable": true
+          },
+          "contact_email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true
+          },
+          "contact_phone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "license_number": {
+            "type": "string",
+            "nullable": true,
+            "description": "Processing units: licence number. Shops: business licence.",
+            "maxLength": 100
+          },
+          "tax_id": {
+            "type": "string",
+            "nullable": true,
+            "description": "Shops only.",
+            "maxLength": 50
+          },
+          "is_active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "external_id",
+          "kind",
+          "name"
+        ]
+      },
+      "PaginatedAnimalList": {
+        "type": "object",
+        "required": [
+          "count",
+          "results"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "example": 123
+          },
+          "next": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=4"
+          },
+          "previous": {
+            "type": "string",
+            "nullable": true,
+            "format": "uri",
+            "example": "http://api.example.org/accounts/?page=2"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Animal"
+            }
+          }
+        }
+      },
+      "PartTypeEnum": {
+        "enum": [
+          "whole_carcass",
+          "left_side",
+          "right_side",
+          "left_carcass",
+          "right_carcass",
+          "head",
+          "feet",
+          "internal_organs",
+          "torso",
+          "front_legs",
+          "hind_legs"
+        ],
+        "type": "string",
+        "description": "* `whole_carcass` - Whole Carcass\n* `left_side` - Left Side\n* `right_side` - Right Side\n* `left_carcass` - Left Carcass\n* `right_carcass` - Right Carcass\n* `head` - Head\n* `feet` - Feet\n* `internal_organs` - Internal Organs\n* `torso` - Torso\n* `front_legs` - Front Legs\n* `hind_legs` - Hind Legs"
+      },
+      "PatchedAnimalRequest": {
+        "type": "object",
+        "properties": {
+          "species": {
+            "$ref": "#/components/schemas/AnimalSpeciesEnum"
+          },
+          "age": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "description": "Age in months at registration"
+          },
+          "birth_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Animal date of birth; when set, age is derived from it"
+          },
+          "live_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Live weight in kg before slaughter"
+          },
+          "remaining_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,3}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Remaining weight available for product creation"
+          },
+          "gender": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AnimalGenderEnum"
+              }
+            ],
+            "description": "Animal gender\n\n* `male` - Male\n* `female` - Female\n* `unknown` - Unknown"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the animal"
+          },
+          "slaughtered": {
+            "type": "boolean"
+          },
+          "slaughtered_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "animal_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Auto-generated unique animal identifier",
+            "maxLength": 50
+          },
+          "animal_name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional custom animal name or tag",
+            "maxLength": 100
+          },
+          "breed": {
+            "type": "string",
+            "nullable": true,
+            "description": "Animal breed",
+            "maxLength": 100
+          },
+          "health_status": {
+            "type": "string",
+            "description": "Animal health status (e.g., healthy, sick, injured, quarantine)",
+            "maxLength": 50
+          },
+          "processed": {
+            "type": "boolean",
+            "description": "Indicates if the animal has been processed into products"
+          },
+          "photo": {
+            "type": "string",
+            "format": "binary",
+            "nullable": true,
+            "description": "Animal photo"
+          },
+          "external_source": {
+            "type": "string",
+            "description": "Host app that registered this animal (empty = registered locally)",
+            "maxLength": 50
+          },
+          "host_data": {
+            "description": "Pre-slaughter record supplied by the host app (birth, parentage, health, movements, ...)"
+          },
+          "host_synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Last time the host app pushed this animal"
+          },
+          "rejection_status": {
+            "nullable": true,
+            "description": "Current rejection status\n\n* `pending` - Pending Review\n* `rejected` - Rejected\n* `appealed` - Appealed\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RejectionStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "rejection_reason_category": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category of rejection reason",
+            "maxLength": 20
+          },
+          "rejection_reason_specific": {
+            "type": "string",
+            "nullable": true,
+            "description": "Specific rejection reason",
+            "maxLength": 30
+          },
+          "rejection_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the rejection"
+          },
+          "appeal_status": {
+            "nullable": true,
+            "description": "Current appeal status\n\n* `pending` - Pending Review\n* `approved` - Approved\n* `denied` - Denied\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppealStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "appeal_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes about the appeal"
+          },
+          "transferred_to": {
+            "type": "integer",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rejected_by": {
+            "type": "integer",
+            "nullable": true,
+            "description": "User who rejected the animal"
+          }
+        }
+      },
+      "ReferenceList": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "RejectionStatusEnum": {
+        "enum": [
+          "pending",
+          "rejected",
+          "appealed",
+          "resolved"
+        ],
+        "type": "string",
+        "description": "* `pending` - Pending Review\n* `rejected` - Rejected\n* `appealed` - Appealed\n* `resolved` - Resolved"
+      },
+      "SlaughterPart": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "animal_id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "species": {
+            "type": "string",
+            "readOnly": true
+          },
+          "animal_name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "part_id": {
+            "type": "string",
+            "readOnly": true,
+            "description": "Auto-generated unique part identifier"
+          },
+          "part_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartTypeEnum"
+              }
+            ],
+            "default": "whole_carcass"
+          },
+          "weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "description": "Weight of this part in kg"
+          },
+          "remaining_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Remaining weight available for product creation"
+          },
+          "weight_unit": {
+            "$ref": "#/components/schemas/WeightUnitEnum"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional description of the part"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "transferred_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "used_in_product": {
+            "type": "boolean",
+            "description": "Indicates if this part has been used to create a product"
+          },
+          "is_selected_for_transfer": {
+            "type": "boolean",
+            "description": "Whether this part is selected for the current transfer"
+          },
+          "rejection_status": {
+            "nullable": true,
+            "description": "Current rejection status\n\n* `pending` - Pending Review\n* `rejected` - Rejected\n* `appealed` - Appealed\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RejectionStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "rejection_reason_category": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category of rejection reason",
+            "maxLength": 20
+          },
+          "rejection_reason_specific": {
+            "type": "string",
+            "nullable": true,
+            "description": "Specific rejection reason",
+            "maxLength": 30
+          },
+          "rejection_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the rejection"
+          },
+          "rejected_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Date and time when the part was rejected"
+          },
+          "appeal_status": {
+            "nullable": true,
+            "description": "Current appeal status\n\n* `pending` - Pending Review\n* `approved` - Approved\n* `denied` - Denied\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppealStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "appeal_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes about the appeal"
+          },
+          "appealed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Date and time when the appeal was submitted"
+          },
+          "appeal_resolved_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Date and time when the appeal was resolved"
+          },
+          "animal": {
+            "type": "integer"
+          },
+          "transferred_to": {
+            "type": "integer",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rejected_by": {
+            "type": "integer",
+            "nullable": true,
+            "description": "User who rejected the part"
+          }
+        },
+        "required": [
+          "animal",
+          "animal_id",
+          "animal_name",
+          "id",
+          "part_id",
+          "species",
+          "weight"
+        ]
+      },
+      "SlaughterPartRequest": {
+        "type": "object",
+        "properties": {
+          "part_type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PartTypeEnum"
+              }
+            ],
+            "default": "whole_carcass"
+          },
+          "weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "description": "Weight of this part in kg"
+          },
+          "remaining_weight": {
+            "type": "string",
+            "format": "decimal",
+            "pattern": "^-?\\d{0,6}(?:\\.\\d{0,2})?$",
+            "nullable": true,
+            "description": "Remaining weight available for product creation"
+          },
+          "weight_unit": {
+            "$ref": "#/components/schemas/WeightUnitEnum"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional description of the part"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "transferred_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "used_in_product": {
+            "type": "boolean",
+            "description": "Indicates if this part has been used to create a product"
+          },
+          "is_selected_for_transfer": {
+            "type": "boolean",
+            "description": "Whether this part is selected for the current transfer"
+          },
+          "rejection_status": {
+            "nullable": true,
+            "description": "Current rejection status\n\n* `pending` - Pending Review\n* `rejected` - Rejected\n* `appealed` - Appealed\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RejectionStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "rejection_reason_category": {
+            "type": "string",
+            "nullable": true,
+            "description": "Category of rejection reason",
+            "maxLength": 20
+          },
+          "rejection_reason_specific": {
+            "type": "string",
+            "nullable": true,
+            "description": "Specific rejection reason",
+            "maxLength": 30
+          },
+          "rejection_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Additional notes about the rejection"
+          },
+          "rejected_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Date and time when the part was rejected"
+          },
+          "appeal_status": {
+            "nullable": true,
+            "description": "Current appeal status\n\n* `pending` - Pending Review\n* `approved` - Approved\n* `denied` - Denied\n* `resolved` - Resolved",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AppealStatusEnum"
+              },
+              {
+                "$ref": "#/components/schemas/BlankEnum"
+              },
+              {
+                "$ref": "#/components/schemas/NullEnum"
+              }
+            ]
+          },
+          "appeal_notes": {
+            "type": "string",
+            "nullable": true,
+            "description": "Notes about the appeal"
+          },
+          "appealed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Date and time when the appeal was submitted"
+          },
+          "appeal_resolved_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Date and time when the appeal was resolved"
+          },
+          "animal": {
+            "type": "integer"
+          },
+          "transferred_to": {
+            "type": "integer",
+            "nullable": true
+          },
+          "received_by": {
+            "type": "integer",
+            "nullable": true
+          },
+          "rejected_by": {
+            "type": "integer",
+            "nullable": true,
+            "description": "User who rejected the part"
+          }
+        },
+        "required": [
+          "animal",
+          "weight"
+        ]
+      },
+      "SyncResult": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/SyncSummary"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        },
+        "required": [
+          "results",
+          "summary"
+        ]
+      },
+      "SyncSummary": {
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "updated": {
+            "type": "integer"
+          },
+          "unchanged": {
+            "type": "integer"
+          },
+          "error": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "created",
+          "error",
+          "unchanged",
+          "updated"
+        ]
+      },
+      "TokenRequestRequest": {
+        "type": "object",
+        "properties": {
+          "external_user_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "external_user_id"
+        ]
+      },
+      "UserSyncRequest": {
+        "type": "object",
+        "properties": {
+          "external_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Defaults to \"<source>_<external_id>\".",
+            "maxLength": 150
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "first_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "last_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "address": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Abbatoir | Processor | ShopOwner | Admin (aliases such as processing_unit, shop, farmer are accepted)."
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "processing_unit_external_id": {
+            "type": "string",
+            "description": "Must already be synced.",
+            "maxLength": 100
+          },
+          "shop_external_id": {
+            "type": "string",
+            "description": "Must already be synced.",
+            "maxLength": 100
+          },
+          "membership_role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MembershipRoleEnum"
+              }
+            ],
+            "description": "Role inside the processing unit (default worker). Shop members default to owner.\n\n* `owner` - owner\n* `manager` - manager\n* `supervisor` - supervisor\n* `worker` - worker\n* `quality_control` - quality_control"
+          }
+        },
+        "required": [
+          "external_id",
+          "role"
+        ]
+      },
+      "WebhookEventList": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookEventOut"
+            }
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "WebhookEventOut": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "animal_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "last_status_code": {
+            "type": "integer",
+            "nullable": true
+          },
+          "last_error": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivered_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "next_attempt_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "animal_id",
+          "attempts",
+          "created_at",
+          "delivered_at",
+          "event_id",
+          "event_type",
+          "last_error",
+          "last_status_code",
+          "next_attempt_at",
+          "status"
+        ]
+      },
+      "WeightUnitEnum": {
+        "enum": [
+          "kg",
+          "lbs",
+          "g"
+        ],
+        "type": "string",
+        "description": "* `kg` - Kilograms\n* `lbs` - Pounds\n* `g` - Grams"
+      }
+    },
+    "securitySchemes": {
+      "IntegrationKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Integration-Key",
+        "description": "Host-app secret from INTEGRATION_API_KEYS. Add X-Act-As-User: <host user id> to run the request as a synced user."
+      },
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessionid"
+      },
+      "jwtAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      },
+      "tokenAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Token-based authentication with required prefix \"Token\""
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://dev.shambabora.co.tz"
+    }
+  ]
+}

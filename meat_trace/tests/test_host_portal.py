@@ -2,8 +2,11 @@
 schema, and (most importantly) that the guided walkthrough it serves really works
 against the API, and that its webhook samples match the events MeatTrace sends."""
 import json
+import tempfile
+from pathlib import Path
 from unittest import mock
 
+from django.core.management import call_command
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
@@ -130,3 +133,12 @@ class PortalTests(APITestCase):
             self.assertEqual(set(real), set(sample), etype)                       # envelope keys
             self.assertEqual(set(real['data']), set(sample['data']), etype)        # data keys
             self.assertEqual(set(real['links']), set(sample['links']), etype)
+
+    def test_schema_export_command_writes_the_integration_schema_for_docs_sites(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / 'openapi.json'
+            call_command('export_integration_schema', '--file', str(target), '--server', 'https://api.example.com/')
+            schema = json.loads(target.read_text(encoding='utf-8'))
+        self.assertEqual(schema['servers'], [{'url': 'https://api.example.com'}])
+        self.assertTrue(all(p.startswith('/api/v2/integration/') for p in schema['paths']))
+        self.assertIn('/api/v2/integration/animals/sync/', schema['paths'])

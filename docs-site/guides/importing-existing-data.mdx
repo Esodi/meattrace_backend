@@ -1,0 +1,31 @@
+---
+title: "Importing existing data"
+description: "Link records MeatTrace already holds to your ids, once, without duplicates."
+---
+
+If MeatTrace already holds users, processing units, shops or animals from before your app took over, the MeatTrace team links them to your ids in a one-off import. Nothing is deleted. Products, sales and transfers stay attached, and animals simply get your id as their animal id. After that, your normal syncs update these records instead of colliding with them.
+
+<Info>
+  This is run by the MeatTrace team on the server. Your part is to **send the ids**.
+</Info>
+
+## What you provide
+
+MeatTrace prepares one CSV per kind, listing every record that has no host id yet:
+
+| File | `local` column | You fill in |
+|---|---|---|
+| `users.csv` | Username (or user id) | Your user id |
+| `processing_units.csv` | Name (or id) | Your organization id |
+| `shops.csv` | Name (or id) | Your organization id |
+| `animals.csv` | Current animal id | Your animal id |
+
+Leave `external_id` blank to skip a row. For an animal whose current id is already your id, repeat it (`OLD-1,OLD-1`) and it is simply marked as yours.
+
+## How it behaves
+
+- **All or nothing.** Any problem (unknown record, a duplicate or already-used id, an id over 50 characters) stops the run with a list and changes nothing.
+- **Safe to repeat.** Running the same files again reports "already linked".
+- **Dry run first.** MeatTrace checks the files with `--dry-run` before applying them.
+- **Link people and organizations too.** An imported animal keeps its current slaughterhouse user, and only a linked user can be acted as or given a token.
+- **Sync afterwards.** Run your normal syncs so your data (names, roles, `host_data`) replaces what the old records hold. Animals that are already slaughtered keep their locked fields.

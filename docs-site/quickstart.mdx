@@ -1,0 +1,100 @@
+---
+title: "Quickstart"
+description: "From an empty system to a printed traceability report."
+---
+
+You need two things from the MeatTrace team: the **base URL** of the environment and your **integration key**. Use the staging environment while you build.
+
+<Warning>
+  The integration key gives admin-level access. Keep it on your server. Never put it in a mobile app or a web page you ship.
+</Warning>
+
+<Steps>
+  <Step title="Check your connection">
+    <CodeGroup>
+    ```bash curl
+    export MT=https://YOUR-BASE-URL
+    export MT_KEY='your integration key'
+
+    curl -s $MT/api/v2/integration/status/ -H "X-Integration-Key: $MT_KEY"
+    ```
+
+    ```python Python
+    import requests
+
+    MT = "https://YOUR-BASE-URL"
+    H = {"X-Integration-Key": "your integration key"}
+    print(requests.get(f"{MT}/api/v2/integration/status/", headers=H).json())
+    ```
+
+    ```javascript Node.js
+    const MT = "https://YOUR-BASE-URL";
+    const H = { "X-Integration-Key": "your integration key", "Content-Type": "application/json" };
+    console.log(await (await fetch(`${MT}/api/v2/integration/status/`, { headers: H })).json());
+    ```
+    </CodeGroup>
+
+    A `200` response with your key's name as `source` means you are connected. A `401` means the key is missing or wrong.
+  </Step>
+
+  <Step title="Sync a processing unit and a shop">
+    ```bash
+    curl -s -X POST $MT/api/v2/integration/organizations/sync/ \
+      -H "X-Integration-Key: $MT_KEY" -H "Content-Type: application/json" \
+      -d '[
+        {"kind":"processing_unit","external_id":"PU-1","name":"Dar Processing","latitude":"-6.8000","longitude":"39.2800"},
+        {"kind":"shop","external_id":"SH-1","name":"Kariakoo Butchery","latitude":"-6.8180","longitude":"39.2740"}
+      ]'
+    ```
+  </Step>
+
+  <Step title="Sync the people who work the chain">
+    ```bash
+    curl -s -X POST $MT/api/v2/integration/users/sync/ \
+      -H "X-Integration-Key: $MT_KEY" -H "Content-Type: application/json" \
+      -d '[
+        {"external_id":"U-AB","role":"abbatoir","first_name":"Juma","last_name":"Mwangi"},
+        {"external_id":"U-PR","role":"processor","processing_unit_external_id":"PU-1"},
+        {"external_id":"U-SH","role":"shopowner","shop_external_id":"SH-1"}
+      ]'
+    ```
+    These users have no password in MeatTrace. Your app signs them in, then acts for them.
+  </Step>
+
+  <Step title="Register an animal under your own id">
+    ```bash
+    curl -s -X POST $MT/api/v2/integration/animals/sync/ \
+      -H "X-Integration-Key: $MT_KEY" -H "Content-Type: application/json" \
+      -d '{
+        "external_id": "COW-2025-0001",
+        "abbatoir_external_id": "U-AB",
+        "species": "cow", "gender": "female", "breed": "Boran",
+        "birth_date": "2024-01-15", "live_weight": "420.00",
+        "host_data": {
+          "farm": "Mwanga Ranch",
+          "events": [{"type": "vaccination", "date": "2025-03-01", "description": "FMD booster"}]
+        }
+      }'
+    ```
+    Everything in `host_data` is printed on the report, and its `events` join the timeline.
+  </Step>
+
+  <Step title="Slaughter it, as the slaughterhouse user">
+    ```bash
+    curl -s -X PATCH $MT/api/v2/integration/animals/COW-2025-0001/slaughter/ \
+      -H "X-Integration-Key: $MT_KEY" -H "X-Act-As-User: U-AB"
+    ```
+    `X-Act-As-User` makes MeatTrace treat the call as coming from that user, with their permissions.
+  </Step>
+
+  <Step title="Read the traceability report">
+    ```bash
+    curl -s $MT/api/v2/integration/animals/COW-2025-0001/traceability/ -H "X-Integration-Key: $MT_KEY"
+    ```
+    Add `print/` or `pdf/` to the path for the printable page or a PDF.
+  </Step>
+</Steps>
+
+<Tip>
+  The test portal runs the whole chain for you (transfer, receive, product, shop, sale and report) with editable requests. Open it from the link at the top of this site.
+</Tip>

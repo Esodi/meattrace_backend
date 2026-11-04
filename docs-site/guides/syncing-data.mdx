@@ -1,0 +1,88 @@
+---
+title: "Syncing your data"
+description: "Idempotent upserts for organizations, users and animals."
+---
+
+Three endpoints bring your data into MeatTrace. All three are **idempotent upserts**: the same record sent twice updates instead of duplicating.
+
+| Endpoint | Sends |
+|---|---|
+| `POST /api/v2/integration/organizations/sync/` | Processing units and shops |
+| `POST /api/v2/integration/users/sync/` | People, with their role |
+| `POST /api/v2/integration/animals/sync/` | Animals, under your own id |
+
+## Batches and results
+
+Each endpoint accepts one object, a list, or `{"items": [...]}`, up to **500 items** per request. Every item is applied on its own, so one bad row never blocks the others. The response lists results in the same order:
+
+```json
+{
+  "summary": {"created": 1, "updated": 0, "unchanged": 0, "error": 1},
+  "results": [
+    {"external_id": "U-1", "status": "created", "local_id": 7},
+    {"external_id": "U-2", "status": "error", "errors": ["Unknown shop \"SH-9\". Sync it first."]}
+  ]
+}
+```
+
+A request can return `200` while an item inside it has `status: "error"`. Always read `errors` on each item. Fixing the data and re-sending everything is safe.
+
+## Order
+
+Sync **organizations first**, then **users** (a user can refer to a processing unit or shop by its id). Animals can be sent at any time, before or after the users they mention.
+
+## Organizations
+
+| Field | Notes |
+|---|---|
+| `kind` | `processing_unit` or `shop` |
+| `external_id` | Your id (required) |
+| `name` | Required, unique |
+| `location`, `latitude`, `longitude` | Send coordinates. Without them MeatTrace tries to geocode `location` over the network |
+| `contact_email`, `contact_phone`, `license_number`, `tax_id`, `is_active` | Optional. `tax_id` applies to shops |
+
+## Users
+
+| Field | Notes |
+|---|---|
+| `external_id` | Your id (required) |
+| `role` | `abbatoir`, `processor`, `shopowner` or `admin`. Aliases such as `processing_unit`, `shop` and `farmer` are accepted |
+| `username` | Optional. Defaults to the key name, an underscore and your id |
+| `email`, `first_name`, `last_name`, `phone`, `address` | Optional |
+| `processing_unit_external_id`, `shop_external_id` | Link the user to an organization that is already synced |
+| `membership_role` | Role inside the organization |
+| `is_active` | Send `false` to deactivate. Leaving it out on an update changes nothing |
+
+Users get no usable password. Admins are included: your app owns every user.
+
+## Animals
+
+```json
+{
+  "external_id": "COW-2025-0001",
+  "abbatoir_external_id": "U-AB",
+  "species": "cow",
+  "gender": "female",
+  "breed": "Boran",
+  "birth_date": "2024-01-15",
+  "live_weight": "420.00",
+  "host_data": {
+    "farm": "Mwanga Ranch",
+    "dam_id": "COW-2019-0042",
+    "events": [
+      {"type": "vaccination", "date": "2025-03-01", "description": "FMD booster"}
+    ]
+  }
+}
+```
+
+- `external_id` becomes the animal's id everywhere (up to 50 characters). `species` is required the first time.
+- `host_data` is stored exactly as sent (up to 256 KB) and printed on the traceability report. Items in `host_data.events` (`type`, `date`, `description`, `location`) join the report timeline.
+- **The slaughterhouse is optional.** Register animals from birth without `abbatoir_external_id`, then send it again, any time before slaughter, when the animal is assigned. Until then the response says `"unassigned": true`, no slaughterhouse user can see the animal, and the report shows no slaughterhouse.
+- **Order does not matter.** If `abbatoir_external_id` names a user you have not synced yet, MeatTrace creates a placeholder account and reports it in `placeholder_users`. The later users sync for that id fills in the same account.
+- **Locking.** After slaughter or transfer, `species`, `live_weight` and the slaughterhouse are locked and reported as `ignored_fields`. Everything else, including `host_data`, can still be corrected.
+- An id that already exists as a locally registered animal is rejected, never taken over. Use the [one-off import](/guides/importing-existing-data) for those.
+
+## Look up ids
+
+`GET /api/v2/integration/references/?kind=shop&external_id=SH-1` translates between your id and MeatTrace's numeric id (`kind` is `user`, `processing_unit` or `shop`). Animals need no mapping, because your id is the animal's id.

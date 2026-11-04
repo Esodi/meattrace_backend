@@ -1,0 +1,32 @@
+---
+title: "Errors and limits"
+description: "What each status means, and the rules worth knowing."
+---
+
+## Status codes
+
+| You see | Meaning | Do this |
+|---|---|---|
+| `401` | Missing or wrong `X-Integration-Key` | Check the key, and that you are calling the right environment |
+| `403` | The acted-as user's role is not allowed to do that, or you called a key-only endpoint through a user token | Use the key itself for sync, token and status; use a user with the right role for chain actions |
+| `403` with code `host_managed_identity` | MeatTrace's own sign-up and password login are closed because your app owns identity | Mint a token with `POST auth/token/` |
+| `200` with `status: "error"` on an item | That one record failed validation or a rule. The rest of the batch still applied | Read `errors` on the item, fix it and re-send. Re-sending everything is safe |
+| `400` | A bad batch (empty, or over 500 items) or an invalid body | Split the batch and read the field errors |
+| `404` | Unknown animal id, or one the acted-as user is not allowed to see | Retry with the key alone to tell the two apart |
+| `405` | Creating or deleting animals on the host-id API | Register animals with `animals/sync/` |
+| `429` | Too many requests: 1000 per hour and 100 per minute per user. The key's service account counts too | Batch your syncs instead of one call per record |
+
+## Limits
+
+- Up to **500 items** per sync request.
+- Animal id up to **50 characters**. `host_data` up to **256 KB**.
+- Money is in **TZS** everywhere.
+- Webhook bodies never contain customer names or phone numbers.
+
+## Rules worth knowing
+
+- After slaughter or transfer, `species`, `live_weight` and the slaughterhouse are **locked**. They are reported as `ignored_fields`, and everything else can still be corrected.
+- An animal can be pushed with no slaughterhouse. It stays invisible to slaughterhouses until you assign one.
+- An id that already exists as a locally registered animal is rejected, never taken over.
+- Sync an organization before a user that refers to it.
+- The key's service account (`svc_` followed by the key name) is a real admin user and appears in user lists.

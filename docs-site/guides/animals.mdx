@@ -1,0 +1,33 @@
+---
+title: "Working with animals"
+description: "The regular animal API, addressed by your own animal id."
+---
+
+`/api/v2/integration/animals/` is MeatTrace's animal API, but you address animals by **your id** instead of MeatTrace's internal number.
+
+| Call | Purpose |
+|---|---|
+| `GET /animals/` and `GET /animals/{animal_id}/` | List and read animals (limited to the acting user's own, when acting as a user) |
+| `PATCH /animals/{animal_id}/slaughter/` | Mark the animal slaughtered |
+| `POST /animals/transfer/` | Send animals to a processing unit |
+| `POST /animals/receive_animals/` | Receive (or reject) delivered animals |
+| `GET /animals/by-status/` and `GET /animals/transferred_animals/` | The usual lists |
+
+<Note>
+  `transfer` and `receive_animals` take MeatTrace's **numeric** ids in their bodies. Read the animal first (`GET /animals/{animal_id}/`) and use its `id`, and look up organization ids with the references endpoint.
+</Note>
+
+Creating and deleting animals is not available here: you register animals with `animals/sync/`. Every response carries `animal_id`, which is your id.
+
+## The rest of the chain
+
+Everything after the animal uses MeatTrace's ordinary API under `/api/v2/`, and it works for your users through `X-Act-As-User` or minted tokens:
+
+| Step | Call | Run as |
+|---|---|---|
+| Make a product | `POST /api/v2/products/` | Processor |
+| Send products to a shop | `POST /api/v2/products/transfer/` | Processor |
+| Receive at the shop | `POST /api/v2/products/receive_products/` | Shop owner |
+| Sell | `POST /api/v2/sales/` | Shop owner |
+
+The test portal's guided walkthrough shows a working request body for each step.

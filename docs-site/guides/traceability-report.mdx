@@ -1,0 +1,48 @@
+---
+title: "Traceability report"
+description: "The whole life of an animal in one document: JSON, a printable page, or a PDF."
+---
+
+| Endpoint | Output |
+|---|---|
+| `GET /api/v2/integration/animals/{animal_id}/traceability/` | JSON |
+| `GET /api/v2/integration/animals/{animal_id}/traceability/print/` | Printable A4 page (HTML) |
+| `GET /api/v2/integration/animals/{animal_id}/traceability/pdf/` | PDF download |
+
+## What it contains
+
+The JSON report has these sections:
+
+<AccordionGroup>
+  <Accordion title="animal">
+    Your animal id, the host that registered it, species, gender, breed, birth date, age, health status, lifecycle status and the slaughterhouse operator.
+  </Accordion>
+  <Accordion title="pre_slaughter">
+    Your `host_data`, exactly as you sent it, and the weight history. This is where farm, parentage, vaccinations and movements appear.
+  </Accordion>
+  <Accordion title="slaughter">
+    Live and carcass weights, dressing percentage, carcass measurement, the carcass parts and recorded waste.
+  </Accordion>
+  <Accordion title="transfer">
+    The processing unit, when it was sent and received, and any rejection or appeal.
+  </Accordion>
+  <Accordion title="products">
+    Every product made from the animal: batch, ingredients, the shop it reached, its QR link, and each sale with a public receipt link.
+  </Accordion>
+  <Accordion title="timeline">
+    Every event from birth to the final sale, in order. Entries in `host_data.events` are merged in.
+  </Accordion>
+  <Accordion title="summary">
+    Product and sale counts, kilograms sold and revenue in **TZS**.
+  </Accordion>
+</AccordionGroup>
+
+`report.schema_version` is `1`. New fields may be added; existing ones will not change meaning within a version.
+
+## Who sees what
+
+Visibility follows the caller:
+
+- Acting as a slaughterhouse or processing user shows only their own animals.
+- Acting as a shop owner shows only animals whose products reached their shop.
+- **Customer names and phone numbers appear only for admin callers**, meaning the key alone or an acted-as admin. For everyone else those fields are left out, and the report says so in `customer_details_included`.

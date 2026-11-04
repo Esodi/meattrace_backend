@@ -1,0 +1,150 @@
+---
+title: "Webhooks"
+description: "Signed events from MeatTrace to your server."
+---
+
+When something happens to one of **your** animals, MeatTrace sends a signed `POST` with a JSON body to a URL you provide. Animals registered by another host or locally never produce events for you.
+
+<Steps>
+  <Step title="Give the MeatTrace team an HTTPS URL">
+    For example `https://your-app.example/hooks/meattrace`. You receive a separate **signing secret** to verify events.
+  </Step>
+  <Step title="Verify and acknowledge">
+    Check the signature, then answer with any `2xx` status quickly. Do the real work afterwards.
+  </Step>
+  <Step title="Test it">
+    The test portal has a **Webhooks lab**: sample events, a signature calculator and a live test ping.
+  </Step>
+</Steps>
+
+## Events
+
+| Event | Fires when |
+|---|---|
+| `animal.slaughtered` | The animal is marked slaughtered |
+| `animal.transferred` | The animal is sent to a processing unit |
+| `animal.received` | The processing unit receives it |
+| `animal.rejected` | The processing unit rejects it |
+| `part.transferred` and `part.received` | A carcass part moves or is received (split carcasses) |
+| `product.created` | A product is made from the animal |
+| `product.transferred` and `product.received` | A product of the animal is sent to, or received by, a shop |
+| `product.sold` | A sale line of a product of the animal is recorded |
+| `webhook.ping` | You ask for a test event |
+
+Customer names and phone numbers are never sent. Fetch the [report](/guides/traceability-report) as an admin when you need them. Organizations and users inside an event look like `{id, external_id, name}`, where `external_id` is **your** id.
+
+## Payload
+
+```json
+{
+  "id": "6f1c2b1e-0d3a-4c58-9c1e-3a5b7d9e2f10",
+  "type": "product.sold",
+  "source": "TAG-SEAL",
+  "occurred_at": "2026-11-02T14:15:00+00:00",
+  "animal_id": "COW-2025-0001",
+  "data": {
+    "sale_id": 41,
+    "shop": {"id": 5, "external_id": "SH-1", "name": "Kariakoo Butchery"},
+    "weight": "5.00",
+    "weight_unit": "kg",
+    "subtotal": "60000.00",
+    "currency": "TZS"
+  },
+  "links": {
+    "traceability": "https://YOUR-BASE-URL/api/v2/integration/animals/COW-2025-0001/traceability/"
+  }
+}
+```
+
+## Verify the signature
+
+Every request carries these headers:
+
+| Header | Meaning |
+|---|---|
+| `X-MeatTrace-Event` | The event type |
+| `X-MeatTrace-Event-Id` | The same value as `id` in the body |
+| `X-MeatTrace-Timestamp` | Unix time in seconds when it was sent |
+| `X-MeatTrace-Delivery-Attempt` | 1 for the first try, 2 for the first retry, and so on |
+| `X-MeatTrace-Signature` | `v1=` followed by a hex HMAC-SHA256 |
+
+The signature is `HMAC_SHA256(secret, "<timestamp>.<raw request body>")`. Use the **raw bytes** you received, not re-serialized JSON, compare in constant time, and reject timestamps older than about five minutes.
+
+<CodeGroup>
+```python Python (Flask)
+import hashlib, hmac, json, time
+from flask import Flask, request, abort
+
+app = Flask(__name__)
+SECRET = b"your signing secret"
+seen = set()   # use a real store in production
+
+@app.post("/hooks/meattrace")
+def meattrace():
+    raw = request.get_data()
+    ts = request.headers["X-MeatTrace-Timestamp"]
+    if abs(time.time() - int(ts)) > 300:
+        abort(400)
+    good = hmac.new(SECRET, ts.encode() + b"." + raw, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest("v1=" + good, request.headers["X-MeatTrace-Signature"]):
+        abort(401)
+    event = json.loads(raw)
+    if event["id"] in seen:
+        return "", 204
+    seen.add(event["id"])
+    # handle event["type"], event["animal_id"], event["data"]
+    return "", 204
+```
+
+```javascript Node.js (Express)
+import express from "express";
+import crypto from "node:crypto";
+
+const app = express();
+const SECRET = "your signing secret";
+const seen = new Set();   // use a real store in production
+
+app.post("/hooks/meattrace", express.raw({ type: "application/json" }), (req, res) => {
+  const ts = req.header("X-MeatTrace-Timestamp");
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return res.sendStatus(400);
+  const good = "v1=" + crypto.createHmac("sha256", SECRET).update(ts + ".").update(req.body).digest("hex");
+  const sent = req.header("X-MeatTrace-Signature") || "";
+  if (sent.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sent), Buffer.from(good))) {
+    return res.sendStatus(401);
+  }
+  const event = JSON.parse(req.body);
+  if (seen.has(event.id)) return res.sendStatus(204);
+  seen.add(event.id);
+  // handle event.type, event.animal_id, event.data
+  res.sendStatus(204);
+});
+```
+
+```php PHP
+<?php
+$secret = getenv('MEATTRACE_WEBHOOK_SECRET');
+$raw = file_get_contents('php://input');
+$ts  = $_SERVER['HTTP_X_MEATTRACE_TIMESTAMP'] ?? '';
+if (abs(time() - (int)$ts) > 300) { http_response_code(400); exit; }
+$good = 'v1=' . hash_hmac('sha256', $ts . '.' . $raw, $secret);
+if (!hash_equals($good, $_SERVER['HTTP_X_MEATTRACE_SIGNATURE'] ?? '')) { http_response_code(401); exit; }
+$event = json_decode($raw, true);
+// de-duplicate on $event['id'], then handle $event['type']
+http_response_code(204);
+```
+</CodeGroup>
+
+## Delivery guarantees
+
+- A non-`2xx` answer, a timeout or a redirect counts as a failure. MeatTrace retries after 1 minute, 5 minutes, 15 minutes, 1 hour, 3 hours, 6 hours, 12 hours and 24 hours (8 tries by default), and then marks the event `failed`.
+- Delivery is **at-least-once and unordered**. De-duplicate on `id` and order by `occurred_at`.
+- An event is written in the same database transaction as the change it describes, so a rolled-back change never produces one, and a webhook problem never blocks MeatTrace's own work.
+- Events are only created while a webhook URL is configured for your key. Nothing is back-filled.
+
+## Operating it
+
+| Call | Purpose |
+|---|---|
+| `GET /api/v2/integration/webhooks/` | Delivery log. Filter with `status`, `event_type` and `animal_id` |
+| `POST /api/v2/integration/webhooks/ping/` | Send a signed test event now |
+| `POST /api/v2/integration/webhooks/{event_id}/redeliver/` | Resend any event, for example after fixing your receiver |
