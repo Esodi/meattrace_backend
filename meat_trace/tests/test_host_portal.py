@@ -32,7 +32,7 @@ class PortalTests(APITestCase):
         self.assertEqual(page.status_code, 200)
         self.assertIn('text/html', page['Content-Type'])
         body = page.content.decode()
-        for needle in ('Integration portal', 'Guided walkthrough', 'Webhooks lab', 'X-Integration-Key'):
+        for needle in ('Integration portal', 'Guided walkthrough', 'API reference', 'Webhooks lab', 'X-Integration-Key'):
             self.assertIn(needle, body)
         guide = self.client.get(DOCS + 'guide.md')
         self.assertEqual(guide.status_code, 200)
