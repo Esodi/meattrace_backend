@@ -3,9 +3,11 @@ import json
 
 from rest_framework import serializers
 
-from ..models import Animal, ProcessingUnitUser
+from ..models import Animal, ProcessingUnitUser, ShopUser
 
 MAX_HOST_DATA_BYTES = 256 * 1024
+UNIT_ROLES = [c[0] for c in ProcessingUnitUser.ROLE_CHOICES]
+SHOP_ROLES = [c[0] for c in ShopUser.ROLE_CHOICES]
 
 
 class OrganizationSyncSerializer(serializers.Serializer):
@@ -43,8 +45,17 @@ class UserSyncSerializer(serializers.Serializer):
     shop_external_id = serializers.CharField(max_length=100, required=False, allow_blank=True,
                                              help_text='Must already be synced.')
     membership_role = serializers.ChoiceField(
-        choices=[c[0] for c in ProcessingUnitUser.ROLE_CHOICES], required=False,
-        help_text='Role inside the processing unit (default worker). Shop members default to owner.')
+        choices=list(dict.fromkeys(UNIT_ROLES + SHOP_ROLES)), required=False,
+        help_text='Role inside the processing unit (' + ', '.join(UNIT_ROLES) + '; default worker) '
+                  'or the shop (' + ', '.join(SHOP_ROLES) + '; default owner).')
+
+    def validate(self, attrs):
+        role = attrs.get('membership_role')
+        if role and attrs.get('processing_unit_external_id') and role not in UNIT_ROLES:
+            raise serializers.ValidationError({'membership_role': f'"{role}" is not a processing unit role.'})
+        if role and attrs.get('shop_external_id') and role not in SHOP_ROLES:
+            raise serializers.ValidationError({'membership_role': f'"{role}" is not a shop role.'})
+        return attrs
 
 
 class AnimalSyncSerializer(serializers.Serializer):

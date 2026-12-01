@@ -107,6 +107,20 @@ class HostIntegrationTests(APITestCase):
         self.assertTrue(admin.is_staff)
         self.assertEqual(pr.username, 'hostapp_U-PR')
 
+    def test_membership_roles_follow_the_organisation_kind(self):
+        self.seed_chain()
+        body = self.post('users/sync/', [
+            {'external_id': 'U-SALES', 'role': 'shop', 'shop_external_id': 'SH-1', 'membership_role': 'salesperson'},
+            {'external_id': 'U-QC', 'role': 'processing_unit', 'processing_unit_external_id': 'PU-1', 'membership_role': 'quality_control'},
+            {'external_id': 'U-BADSHOP', 'role': 'shop', 'shop_external_id': 'SH-1', 'membership_role': 'supervisor'},
+            {'external_id': 'U-BADUNIT', 'role': 'processing_unit', 'processing_unit_external_id': 'PU-1', 'membership_role': 'cashier'},
+        ]).json()
+        self.assertEqual([r['status'] for r in body['results']], ['created', 'created', 'error', 'error'])
+        sales = User.objects.get(pk=ExternalReference.objects.get(kind='user', external_id='U-SALES').local_id)
+        self.assertEqual(sales.shop_memberships.get().role, 'salesperson')
+        qc = User.objects.get(pk=ExternalReference.objects.get(kind='user', external_id='U-QC').local_id)
+        self.assertEqual(qc.processing_unit_memberships.get().role, 'quality_control')
+
     def test_one_bad_item_does_not_sink_the_batch(self):
         self.seed_chain()
         body = self.post('animals/sync/', [
