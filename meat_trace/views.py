@@ -1384,13 +1384,33 @@ def activities_view(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def abbatoir_dashboard(request):
-    # Return a small serialized payload compatible with abbatoir dashboard
-    try:
-        serializer = AbbatoirDashboardSerializer({'user': request.user})
-        data = serializer.data
-    except Exception:
-        data = {}
-    return Response(data)
+    """Counts for the slaughterhouse home screen: the animals this user slaughters.
+
+    The serializer only formats; it used to be handed just the user, failed on
+    the missing keys and the error was swallowed, so every caller got {}.
+    """
+    from django.db.models import Count
+
+    user = request.user
+    animals = Animal.objects.filter(abbatoir=user)
+    month_start = timezone.localtime().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    data = {
+        'user': user,
+        'statistics': {
+            'total_animals': animals.count(),
+            'active_animals': animals.filter(slaughtered=False).count(),
+            'slaughtered_animals': animals.filter(slaughtered=True).count(),
+            'transferred_animals': animals.filter(transferred_to__isnull=False).count(),
+            'pending_transfers': animals.filter(slaughtered=True, transferred_to__isnull=True).count(),
+        },
+        'species_breakdown': {row['species']: row['n'] for row in animals.values('species').annotate(n=Count('id'))},
+        'recent_activities': Activity.objects.filter(user=user).order_by('-timestamp')[:10],
+        'summary': {
+            'animals_registered_this_month': animals.filter(created_at__gte=month_start).count(),
+            'animals_slaughtered_this_month': animals.filter(slaughtered_at__gte=month_start).count(),
+        },
+    }
+    return Response(AbbatoirDashboardSerializer(data).data)
 
 
 def _get_user_shop_ids(user):
@@ -1520,7 +1540,9 @@ def product_info_view(request, product_id):
         if not _can_access_product_for_user(request.user, product):
             return render(request, 'meat_trace/trace.html', {'error': 'Not found'}, status=404)
 
-        timeline = get_product_timeline(product)
+        # This is the page product QR codes open: anonymous visitors get the
+        # public timeline (no contact details or staff names).
+        timeline = get_product_timeline(product, public=not request.user.is_authenticated)
 
         # 9. Quality Issues / Rejection - Enhanced
         if hasattr(product, 'rejected_at') and product.rejected_at and hasattr(product, 'rejection_status') and product.rejection_status:

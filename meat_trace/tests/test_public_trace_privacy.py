@@ -74,6 +74,17 @@ class PublicTracePrivacyTests(APITestCase):
         self.assertNotIn(ABATTOIR_PHONE, html)
         self.assertIn('Mwanga Ranch', html)
 
+    def test_product_qr_link_hides_contact_details_from_anonymous_visitors(self):
+        # Product QR codes (Product.qr_code / trace_url) open /api/v2/product-info/view/<id>/.
+        self.client.credentials()
+        res = self.client.get(f'/api/v2/product-info/view/{self.product.pk}/')
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode()
+        self.assertIn('Farm of Origin', html)
+        self.assertIn('Mwanga Ranch', html)
+        self.assertNotIn(ABATTOIR_EMAIL, html)
+        self.assertNotIn(ABATTOIR_PHONE, html)
+
     def test_signed_in_views_keep_the_details_and_farm_comes_first(self):
         timeline = get_product_timeline(self.product)
         self.assertEqual(timeline[0]['stage'], 'Farm of Origin')
