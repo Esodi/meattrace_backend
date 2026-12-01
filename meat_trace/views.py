@@ -2185,7 +2185,7 @@ def public_sale_receipt_view(request, receipt_uuid):
         for item in sale_items:
             timeline = []
             if item.product:
-                timeline = get_product_timeline(item.product)
+                timeline = get_product_timeline(item.product, public=True)
                 
             items_with_timelines.append({
                 'item': item,
@@ -2248,7 +2248,7 @@ def public_trace_view(request, batch_number):
                 raise Product.DoesNotExist
             siblings = candidates.count() - 1
 
-        timeline = get_product_timeline(product)
+        timeline = get_product_timeline(product, public=True)
 
         context = {
             'product': product,

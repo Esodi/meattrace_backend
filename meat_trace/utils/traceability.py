@@ -1,19 +1,113 @@
+import datetime
 import logging
+
 from django.utils import timezone
 from ..models import Animal, Product, CarcassMeasurement
 
 logger = logging.getLogger(__name__)
 
-def get_product_timeline(product):
+# Detail keys that carry a person's contact details or name. They are shown to
+# signed-in chain members but never on the public QR / receipt pages.
+PRIVATE_DETAIL_KEYS = {'Abbatoir Email', 'Abbatoir Phone', 'Inspector Email', 'Received By'}
+
+# Host (Tag & Seal) history shown on the public page: a few recent events only.
+PUBLIC_HOST_EVENT_LIMIT = 8
+
+
+def _display_name(user):
+    if user is None:
+        return 'Unknown'
+    return user.get_full_name() or user.username
+
+
+def _as_datetime(value):
+    """Dates and datetimes mixed in one timeline would break the sort."""
+    if value is None:
+        return None
+    if isinstance(value, datetime.datetime):
+        return value if timezone.is_aware(value) else timezone.make_aware(value)
+    if isinstance(value, datetime.date):
+        return timezone.make_aware(datetime.datetime.combine(value, datetime.time()))
+    try:
+        parsed = datetime.date.fromisoformat(str(value)[:10])
+    except (TypeError, ValueError):
+        return None
+    return timezone.make_aware(datetime.datetime.combine(parsed, datetime.time()))
+
+
+def _farm_stage(animal, public):
+    """Farm of origin and health record pushed by the host app (Tag & Seal)."""
+    host = animal.host_data if isinstance(getattr(animal, 'host_data', None), dict) else None
+    if not host:
+        return None
+    farm = host.get('farm')
+    farm_name = farm.get('name') if isinstance(farm, dict) else (farm if isinstance(farm, str) else None)
+    ident = host.get('identification') if isinstance(host.get('identification'), dict) else {}
+    events = [e for e in (host.get('events') or []) if isinstance(e, dict) and e.get('date')]
+    events.sort(key=lambda e: str(e.get('date')))
+
+    details = {}
+    if farm_name:
+        details['Farm'] = farm_name
+    if isinstance(farm, dict) and farm.get('reference_no'):
+        details['Farm Reference'] = farm['reference_no']
+    if ident.get('identification_number'):
+        details['Ear Tag'] = ident['identification_number']
+    if animal.birth_date:
+        details['Date of Birth'] = animal.birth_date.strftime('%Y-%m-%d')
+    if animal.breed:
+        details['Breed'] = animal.breed
+    counts = {}
+    for e in events:
+        kind = e.get('type') or 'event'
+        counts[kind] = counts.get(kind, 0) + 1
+    for kind in ('vaccination', 'treatment', 'deworming'):
+        if counts.get(kind):
+            details[f'{kind.title()}s Recorded'] = counts[kind]
+    shown = events[-PUBLIC_HOST_EVENT_LIMIT:] if public else events
+    for e in shown:
+        base = f"{str(e.get('date'))[:10]} \u00b7 {str(e.get('type') or 'event').title()}"
+        key, n = base, 2
+        while key in details:
+            key, n = f'{base} ({n})', n + 1
+        details[key] = str(e.get('description') or '')[:250]
+    if not details:
+        return None
+
+    first = events[0].get('date') if events else None
+    timestamp = _as_datetime(animal.birth_date) or _as_datetime(first) or animal.created_at
+    return {
+        'stage': 'Farm of Origin',
+        'category': 'farm',
+        'timestamp': timestamp,
+        'location': farm_name or 'Farm',
+        'actor': farm_name or 'Farmer',
+        'action': f'Raised on {farm_name}' if farm_name else f"Farm history from {host.get('system') or 'the farm records'}",
+        'icon': 'fa-tractor',
+        'details': details,
+    }
+
+
+def get_product_timeline(product, public=False):
     """
     Build a comprehensive traceability timeline for a product.
     Refactored from views.py for reusability.
+
+    ``public=True`` is for pages anyone can open by scanning a QR code or a
+    receipt: people's contact details and staff names are left out.
     """
     timeline = []
     
     # 1. Animal Registration (Farmer Stage)
     if product.animal:
         animal = product.animal
+
+        try:
+            farm_stage = _farm_stage(animal, public)
+            if farm_stage:
+                timeline.append(farm_stage)
+        except Exception:
+            logger.exception('Failed to build Farm of Origin stage for animal %s', getattr(animal, 'animal_id', animal.pk))
 
         # Building this section touches several optional/related fields
         # (abbatoir profile, computed age, etc). A single bad field used to
@@ -46,9 +140,10 @@ def get_product_timeline(product):
                 'stage': 'Animal Registration',
                 'category': 'abbatoir',
                 'timestamp': animal.created_at,
-                'location': f'Abbatoir - {animal.abbatoir.username}',
-                'actor': animal.abbatoir.get_full_name() if animal.abbatoir.first_name else animal.abbatoir.username,
-                'action': f'Animal {animal.animal_id} registered at farm',
+                'location': f'Abbatoir - {_display_name(animal.abbatoir)}',
+                'actor': _display_name(animal.abbatoir),
+                'action': (f'Animal {animal.animal_id} received at the slaughterhouse'
+                           if getattr(animal, 'external_source', None) else f'Animal {animal.animal_id} registered at farm'),
                 'icon': 'fa-clipboard-list',
                 'details': farmer_details
             })
@@ -117,7 +212,8 @@ def get_product_timeline(product):
                 'category': 'processing',
                 'timestamp': animal.received_at,
                 'location': animal.transferred_to.name if animal.transferred_to else 'Processing Unit',
-                'actor': animal.received_by.get_full_name() if animal.received_by.first_name else animal.received_by.username,
+                'actor': ((animal.transferred_to.name if animal.transferred_to else 'Processing Unit') if public
+                          else _display_name(animal.received_by)),
                 'action': f'Animal received, inspected and approved for processing',
                 'icon': 'fa-check-circle',
                 'details': reception_details
@@ -267,6 +363,10 @@ def get_product_timeline(product):
             'icon': 'fa-store',
             'details': reception_details
         })
+
+    if public:
+        for entry in timeline:
+            entry['details'] = {k: v for k, v in (entry.get('details') or {}).items() if k not in PRIVATE_DETAIL_KEYS}
 
     # Sort timeline chronologically
     timeline.sort(key=lambda x: x['timestamp'])
